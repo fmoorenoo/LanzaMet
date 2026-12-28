@@ -1,8 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { ZoneNavigation } from '../../core/state/zone-navigation';
 import { ZoneAbout } from '../../shared/zone-about/zone-about';
 import { describeWaves, readSea, seaFacets, seaLevelFor } from '../../core/insights/sea.insight';
 import { msg, Msg, Param } from '../../core/i18n/i18n.model';
+import { I18n } from '../../core/i18n/i18n.store';
+import { pagePath, zonePath } from '../../core/i18n/localized-paths';
 import { TranslatePipe } from '../../core/i18n/t.pipe';
 import { extremesBetween, readTide, tideHeight } from '../../core/insights/tide.insight';
 import { DATA_MODE } from '../../core/data/http/data-config';
@@ -48,6 +51,7 @@ const WAVE_AMPLITUDE = [0.8, 2, 3.4, 5, 6.6];
 @Component({
   selector: 'lm-sea-page',
   imports: [
+    RouterLink,
     Icon,
     StatusMessage,
     TideChart,
@@ -80,6 +84,13 @@ export class SeaPage {
   protected readonly heading = computed(() => {
     const zone = this.routeZone();
     return zone ? msg('seo.heading.seaZone', { place: zone.name }) : msg('seo.heading.sea');
+  });
+  private readonly i18n = inject(I18n);
+  /** The whole month's highs and lows, for the same place. */
+  protected readonly tablePath = computed(() => {
+    const zone = this.routeZone();
+    const lang = this.i18n.lang();
+    return zone ? zonePath('tides', zone.id, lang) : pagePath('tides', lang);
   });
   /** The moment the page reads: now, or a later day's midday. */
   protected readonly now = this.days.moment;

@@ -1,0 +1,177 @@
+<header id="tides-header" class="page-head page-header">
+  <button
+    type="button"
+    id="tides-location-button"
+    class="chip location-button"
+    aria-haspopup="dialog"
+    (click)="ui.openLocationPicker()"
+  >
+    <lm-icon name="pin" />
+    {{ location()?.name ?? ('common.lanzarote' | t) }}
+    <lm-icon name="chevron-down" />
+    <span class="visually-hidden">{{ 'common.changePlace' | t }}</span>
+  </button>
+  <h1 class="t-display">{{ heading() | t }}</h1>
+  <p id="tides-today" class="t-lead t-muted lead" [attr.data-served]="slot('today')">
+    @if (!prerendered && lead(); as line) {
+      {{ line | t }}
+    }
+  </p>
+</header>
+
+<div class="content">
+  <section id="tides-month" class="block" aria-labelledby="month-title">
+    <div class="month-head">
+      <h2 id="month-title" class="t-title" aria-live="polite">
+        <span class="month-name" [attr.data-served]="slot('month')">{{ monthName() | t }}</span>
+        <!-- On paper the table needs its place beside its month. -->
+        <span class="on-paper">{{ location()?.name }}</span>
+      </h2>
+      <div class="tools">
+        <button
+          type="button"
+          id="previous-month"
+          class="tool"
+          [disabled]="!canGoBack()"
+          [attr.aria-label]="'tides.previous' | t"
+          (click)="step(-1)"
+        >
+          <lm-icon name="chevron-left" />
+        </button>
+        <button
+          type="button"
+          id="next-month"
+          class="tool"
+          [disabled]="!canGoOn()"
+          [attr.aria-label]="'tides.next' | t"
+          (click)="step(1)"
+        >
+          <lm-icon name="chevron-right" />
+        </button>
+        <button type="button" id="today-tides" class="btn btn--quiet" (click)="goToToday()">
+          {{ 'day.today' | t }}
+        </button>
+        <button type="button" id="print-tides" class="btn btn--quiet" (click)="print()">
+          {{ 'tides.print' | t }}
+        </button>
+      </div>
+    </div>
+
+    <table class="table">
+      <caption class="visually-hidden">
+        {{
+          'tides.caption' | t: { place: location()?.name ?? '' }
+        }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'tides.col.day' | t }}</th>
+          <th scope="col">{{ 'tide.kind.pleamar' | t }}</th>
+          <th scope="col">{{ 'tide.kind.bajamar' | t }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.n) {
+          <tr
+            class="tide-row"
+            [class.is-today]="!prerendered && row.date === today()"
+            [attr.aria-current]="!prerendered && row.date === today() ? 'date' : null"
+            [attr.data-date]="prerendered ? null : row.date"
+          >
+            <th scope="row">
+              <span class="day" [attr.data-served]="slot('d' + row.n)">{{
+                row.label ? (row.label | t) : ''
+              }}</span>
+              <span class="size" [attr.data-served]="slot('d' + row.n + '.size')">{{
+                row.size ? (row.size | t) : ''
+              }}</span>
+              <span class="moon" [attr.data-served]="slot('d' + row.n + '.moon')">{{
+                row.moon ? (row.moon | t) : ''
+              }}</span>
+            </th>
+            <td>
+              @for (i of pair; track i) {
+                @let high = row.highs[i];
+                <span class="tide">
+                  <span class="time t-num" [attr.data-served]="slot('d' + row.n + '.high' + i)">{{
+                    high ? (high.time | t) : ''
+                  }}</span>
+                  <span
+                    class="height t-num"
+                    [attr.data-served]="slot('d' + row.n + '.high' + i + 'm')"
+                    >{{ high ? (high.height | t) : '' }}</span
+                  >
+                </span>
+              }
+            </td>
+            <td>
+              @for (i of pair; track i) {
+                @let low = row.lows[i];
+                <span class="tide">
+                  <span class="time t-num" [attr.data-served]="slot('d' + row.n + '.low' + i)">{{
+                    low ? (low.time | t) : ''
+                  }}</span>
+                  <span
+                    class="height t-num"
+                    [attr.data-served]="slot('d' + row.n + '.low' + i + 'm')"
+                    >{{ low ? (low.height | t) : '' }}</span
+                  >
+                </span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+
+  <div class="aside">
+    <section id="best-lows" class="block" aria-labelledby="best-title">
+      <h2 id="best-title" class="t-title">{{ 'tides.best' | t }}</h2>
+      <p class="t-small t-muted">{{ 'tides.best.hint' | t }}</p>
+      <ul class="best">
+        @for (low of best(); track $index) {
+          <li>
+            <lm-icon name="tide-down" />
+            <span [attr.data-served]="slot('best' + $index)">{{ low | t }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section id="tides-method" class="block" aria-labelledby="method-title">
+      <h2 id="method-title" class="t-title">{{ 'tides.method' | t }}</h2>
+      <p class="prose">{{ 'tides.method.size' | t }}</p>
+      <p class="prose">{{ 'tides.method.height' | t }}</p>
+      <p class="prose">{{ 'tides.method.how' | t }}</p>
+      <p class="prose is-warning">{{ 'tides.method.safety' | t }}</p>
+      <p class="to-sea">
+        <a id="tides-sea-link" class="btn btn--quiet" [routerLink]="seaPath()">
+          <lm-icon name="waves" />
+          {{ 'tides.toSea' | t }}
+        </a>
+      </p>
+    </section>
+
+    <nav id="tides-places" class="block" aria-labelledby="places-title">
+      <h2 id="places-title" class="t-title">{{ 'tides.places' | t }}</h2>
+      <ul class="places">
+        @for (place of others(); track place.id) {
+          <li>
+            <a
+              class="chip"
+              [routerLink]="place.path"
+              [attr.data-location-id]="place.id"
+              [attr.aria-current]="place.isHere ? 'page' : null"
+              >{{ place.name }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+  </div>
+
+  <footer id="tides-footer" class="page-foot">
+    <lm-data-credit kind="sea" />
+  </footer>
+</div>

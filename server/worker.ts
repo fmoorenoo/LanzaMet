@@ -123,7 +123,8 @@ export async function widget(request: Request): Promise<Response> {
 }
 
 const isWidget = (pathname: string) => /^\/widget\//.test(pathname);
-const isZoneAddress = (pathname: string) => /^\/(mar|tiempo|en\/sea|en\/weather)\//.test(pathname);
+const isZoneAddress = (pathname: string) =>
+  /^\/(mar|mareas|tiempo|en\/sea|en\/tides|en\/weather)\//.test(pathname);
 
 export default {
   async fetch(request: Request, env: Env, context: Context): Promise<Response> {

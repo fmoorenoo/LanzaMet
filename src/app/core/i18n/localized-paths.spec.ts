@@ -27,6 +27,8 @@ describe('localized paths', () => {
     expect(pagePath('feedback', 'en')).toBe('/en/feedback');
     expect(zonePath('weather', 'playa-blanca', 'es')).toBe('/tiempo/playa-blanca');
     expect(zonePath('sea', 'playa-blanca', 'en')).toBe('/en/sea/playa-blanca');
+    expect(zonePath('tides', 'arrieta', 'es')).toBe('/mareas/arrieta');
+    expect(zonePath('tides', 'arrieta', 'en')).toBe('/en/tides/arrieta');
   });
 
   it('tells the language from the address alone', () => {
@@ -40,7 +42,7 @@ describe('localized paths', () => {
   });
 
   it('reads back every address it writes, in both languages', () => {
-    expect(everyAddress).toHaveLength(2 * (PAGE_IDS.length + 2 * LOCATIONS.length));
+    expect(everyAddress).toHaveLength(2 * (PAGE_IDS.length + 3 * LOCATIONS.length));
     for (const address of everyAddress) {
       expect(readPath(addressPath(address))).toEqual(address);
     }

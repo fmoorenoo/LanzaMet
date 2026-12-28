@@ -34,7 +34,9 @@ export type Formatted =
   /** "Hoy", "Mañana" or the weekday, from the island date. */
   | { readonly day: IsoDate; readonly today: IsoDate }
   /** "28 de octubre" / "28 October": the day of the month and the month. */
-  | { readonly date: IsoDate };
+  | { readonly date: IsoDate }
+  /** "diciembre de 2026" / "December 2026", from "2026-12". */
+  | { readonly month: string };
 
 /**
  * What a placeholder can hold: literal text (names of places and stations,

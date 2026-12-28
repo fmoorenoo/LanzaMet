@@ -407,6 +407,14 @@ export function findTideExtremes(series: readonly TidePoint[]): TideExtreme[] {
   return clean;
 }
 
+/**
+ * Where the sea stands on average around Lanzarote in the model's own scale,
+ * which starts from a mean sea level for the whole planet (a year at the nine
+ * points: −0.24 to −0.25 m, scripts/tide-constants.ts). Taken off, heights are
+ * above or below the sea's usual level here, and match the Arrecife gauge's.
+ */
+export const LOCAL_MEAN_LEVEL_M = -0.24;
+
 export const MODEL_TIDE_SOURCE = {
   kind: 'model',
   name: 'Météo-France SMOC (Open-Meteo)',
@@ -415,13 +423,15 @@ export const MODEL_TIDE_SOURCE = {
 
 /**
  * Tide estimate from the ocean model's sea level. Heights are relative to
- * mean sea level. Null when the series is too short to read a tide from.
+ * the local mean sea level. Null when the series is too short to read a tide from.
  */
 export function toTideForecast(locationId: LocationId, dto: MarineDto): TideForecast | null {
   const series: TidePoint[] = [];
   dto.hourly.time.forEach((t, i) => {
     const level = dto.hourly.sea_level_height_msl[i];
-    if (typeof level === 'number') series.push({ time: toIso(t), heightM: round2(level) });
+    if (typeof level === 'number') {
+      series.push({ time: toIso(t), heightM: round2(level - LOCAL_MEAN_LEVEL_M) });
+    }
   });
   const extremes = findTideExtremes(series);
   if (extremes.length < 4) return null;

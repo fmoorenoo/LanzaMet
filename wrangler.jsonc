@@ -31,6 +31,8 @@
       "/viento",
       "/mar",
       "/mar/*",
+      "/mareas",
+      "/mareas/*",
       "/tiempo/*",
       "/donde-ir",
       "/en",
@@ -38,6 +40,8 @@
       "/en/wind",
       "/en/sea",
       "/en/sea/*",
+      "/en/tides",
+      "/en/tides/*",
       "/en/weather/*",
       "/en/where-to-go"
     ]

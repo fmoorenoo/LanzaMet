@@ -70,12 +70,12 @@ export class ZoneNavigation {
     if (!address) return null;
     if ('view' in address) return address.view;
     if (address.page === 'today') return 'weather';
-    return address.page === 'sea' ? 'sea' : null;
+    return address.page === 'sea' || address.page === 'tides' ? address.page : null;
   }
 
   /**
    * Another place, from where you are (the picker, a swipe across the scene).
-   * On a weather or sea page the address follows, replacing the current entry
+   * On a weather, sea or tides page the address follows, replacing the current entry
    * so going back doesn't walk through every place tried.
    */
   switchTo(id: LocationId): void {

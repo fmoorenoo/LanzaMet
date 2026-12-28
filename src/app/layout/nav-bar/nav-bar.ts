@@ -52,7 +52,7 @@ export class NavBar {
     initialValue: this.router.url,
   });
 
-  /** Hoy is also each place's weather (/tiempo/:zona); Mar, each place's sea (/mar/:zona). */
+  /** Hoy is also each place's weather (/tiempo/:zona); Mar, each place's sea (/mar/:zona) and its month of tides (/mareas/:zona). */
   protected readonly activeIndex = computed(() => {
     const address = readPath(this.url());
     const page: PageId | null = !address
@@ -61,7 +61,9 @@ export class NavBar {
         ? address.view === 'weather'
           ? 'today'
           : 'sea'
-        : address.page;
+        : address.page === 'tides'
+          ? 'sea'
+          : address.page;
     return this.items.findIndex((item) => item.id === page);
   });
 

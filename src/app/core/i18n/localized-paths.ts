@@ -11,16 +11,26 @@ import { Lang } from './i18n.model';
 
 /** The site's pages, by a stable English name. */
 export type PageId =
-  'today' | 'zones' | 'sea' | 'plans' | 'wind' | 'about' | 'legal' | 'feedback' | 'widget';
+  | 'today'
+  | 'zones'
+  | 'sea'
+  | 'tides'
+  | 'plans'
+  | 'wind'
+  | 'about'
+  | 'legal'
+  | 'feedback'
+  | 'widget';
 
-/** Each place has two pages: its weather (as Hoy) and its sea (as Mar). */
-export type ZoneView = 'weather' | 'sea';
+/** Each place has three pages: its weather (as Hoy), its sea (as Mar) and its month of tides. */
+export type ZoneView = 'weather' | 'sea' | 'tides';
 
 /** Each page's word in each language; the home page has none. */
 export const PAGE_SLUGS: Readonly<Record<PageId, Readonly<Record<Lang, string>>>> = {
   today: { es: '', en: '' },
   zones: { es: 'zonas', en: 'places' },
   sea: { es: 'mar', en: 'sea' },
+  tides: { es: 'mareas', en: 'tides' },
   plans: { es: 'donde-ir', en: 'where-to-go' },
   wind: { es: 'viento', en: 'wind' },
   about: { es: 'sobre', en: 'about' },
@@ -35,6 +45,7 @@ export const PAGE_SLUGS: Readonly<Record<PageId, Readonly<Record<Lang, string>>>
 export const ZONE_VIEW_SLUGS: Readonly<Record<ZoneView, Readonly<Record<Lang, string>>>> = {
   weather: { es: 'tiempo', en: 'weather' },
   sea: { es: 'mar', en: 'sea' },
+  tides: { es: 'mareas', en: 'tides' },
 };
 
 /** The first segment of every English address. Spanish, the default, has none. */
@@ -43,7 +54,7 @@ export const EN_PREFIX = 'en';
 export const PAGE_IDS = Object.keys(PAGE_SLUGS) as readonly PageId[];
 export const ZONE_VIEWS = Object.keys(ZONE_VIEW_SLUGS) as readonly ZoneView[];
 
-/** What an address shows: a page, or one of a place's two pages, in a language. */
+/** What an address shows: a page, or one of a place's own pages, in a language. */
 export type SiteAddress =
   | { readonly lang: Lang; readonly page: PageId }
   | { readonly lang: Lang; readonly view: ZoneView; readonly zone: LocationId };

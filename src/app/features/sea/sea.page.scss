@@ -110,6 +110,8 @@
 }
 
 .extremes-skeleton {
+  // The highs and lows, and the way to the month's table under them.
+  height: 24rem;
   border-radius: var(--r-lg);
 }
 
@@ -137,6 +139,15 @@ lm-warning-banner,
   display: grid;
   align-content: start;
   gap: var(--s-4);
+}
+
+.to-table {
+  margin-left: calc(-1 * var(--s-3));
+
+  lm-icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
 }
 
 // ── Highs and lows ────────────────────────────────────────────

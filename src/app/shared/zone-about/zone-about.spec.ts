@@ -81,6 +81,7 @@ describe('ZoneAbout', () => {
     TestBed.resetTestingModule();
     expect(links(render('famara', 'sea'))).toEqual([
       '/tiempo/famara',
+      '/mareas/famara',
       '/mar/la-santa',
       '/mar/orzola',
     ]);

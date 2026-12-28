@@ -73,6 +73,12 @@ import { WebcamLink } from '../ui/webcam-link/webcam-link';
           <lm-icon [name]="view() === 'weather' ? 'waves' : 'today'" />
           {{ (view() === 'weather' ? 'zone.toSea' : 'zone.toWeather') | t: { place: place.name } }}
         </a>
+        @if (view() === 'sea') {
+          <a class="chip way is-other" [routerLink]="tablePage()">
+            <lm-icon name="calendar" />
+            {{ 'seo.heading.tidesZone' | t: { place: place.name } }}
+          </a>
+        }
         @for (near of nearby(); track near.id) {
           <a class="chip way" [routerLink]="near.path">
             <lm-icon name="pin" />
@@ -207,6 +213,9 @@ export class ZoneAbout {
 
   protected readonly otherPage = computed(() =>
     zonePath(this.view() === 'weather' ? 'sea' : 'weather', this.location().id, this.i18n.lang()),
+  );
+  protected readonly tablePage = computed(() =>
+    zonePath('tides', this.location().id, this.i18n.lang()),
   );
   protected readonly nearby = computed(() =>
     (this.guide()?.nearby ?? [])

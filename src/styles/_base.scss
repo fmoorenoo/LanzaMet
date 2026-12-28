@@ -157,3 +157,31 @@ textarea {
 html[data-saved-zone] .today-page.is-island-first > .island-now {
   display: none;
 }
+
+// On paper: the page's words in black on white, without the app around them.
+@media print {
+  // Over the night theme too, whatever the screen shows.
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+    --c-ground: #fff;
+    --c-surface: #fff;
+    --c-ink: #000;
+    --c-ink-2: #333;
+    --c-ink-3: #444;
+    --c-line: #bbb;
+    --c-sea: #000;
+    --c-accent: #000;
+  }
+
+  .skip-link,
+  #app-navigation,
+  #main-content > lm-language-link {
+    display: none;
+  }
+
+  #main-content {
+    margin: 0;
+    padding: 0;
+  }
+}

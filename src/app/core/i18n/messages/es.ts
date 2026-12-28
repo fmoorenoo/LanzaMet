@@ -150,7 +150,7 @@ export const es = {
     'Modelos de Météo-France. Como el modelo no llega hasta la orilla, el mar de cada zona se lee en un punto de mar abierto elegido a mano en el lado al que mira su costa, a entre 4 y 18 km.',
   'about.method.tide.label': 'La marea',
   'about.method.tide':
-    'Estimada con el nivel del mar del modelo. Comparada con una predicción armónica en Arrecife, se adelanta entre 24 y 37 minutos. No es una tabla oficial ni sirve para navegar.',
+    'Estimada con el nivel del mar del modelo. La tabla del mes se calcula con el Sol y la Luna, ajustados a un año de ese modelo en cada zona. Comparada con el mareógrafo de Arrecife, la hora suele diferir unos 5 minutos, y 9 de cada 10 veces menos de 16. No es una tabla oficial ni sirve para navegar.',
   'about.method.dust.label': 'La calima',
   'about.method.dust':
     'Polvo en el aire según el servicio Copernicus (CAMS), con un umbral orientativo.',
@@ -453,6 +453,51 @@ export const es = {
     'Mareas en Lanzarote, {date}. {tides} (Horas de {place}.) Olas de {low} a {high} m según la costa.',
   'served.description.seaZone': 'Mareas en {place}, {date}. {tides} {sea}',
   'served.description.plans': 'Dónde ir en Lanzarote, {date}: {plans}. {summary}',
+  // ── Tablas de mareas (/mareas) ─────────────────────────────
+  'seo.title.tides': 'Tabla de mareas de Lanzarote: este mes, día a día',
+  'seo.title.tidesZone': 'Tabla de mareas de {place}: este mes, día a día',
+  'seo.description.tides':
+    'Tabla de mareas de Lanzarote para todo el mes: pleamares y bajamares de cada día con su altura, mareas vivas y muertas y las mejores bajamares, en 9 zonas.',
+  'seo.description.tidesZone':
+    'Tabla de mareas de {place} ({area}) para todo el mes: pleamares y bajamares de cada día con su altura, mareas vivas y muertas y las mejores bajamares.',
+  'seo.heading.tides': 'Tabla de mareas de Lanzarote',
+  'seo.heading.tidesZone': 'Tabla de mareas de {place}',
+  'tides.crumb': 'Tabla de mareas',
+  'tides.month': '{month}',
+  'tides.day': '{weekday} {day}',
+  'tides.today': 'Hoy, {date}. {tides}',
+  'tides.previous': 'Mes anterior',
+  'tides.next': 'Mes siguiente',
+  'tides.print': 'Imprimir',
+  'tides.caption': 'Pleamares y bajamares estimadas de cada día en {place}, con su altura',
+  'tides.col.day': 'Día',
+  'tides.size.vivas': 'Vivas',
+  'tides.size.muertas': 'Muertas',
+  'tides.moon.nueva': 'Luna nueva',
+  'tides.moon.creciente': 'Cuarto creciente',
+  'tides.moon.llena': 'Luna llena',
+  'tides.moon.menguante': 'Cuarto menguante',
+  'tides.best': 'Las mejores bajamares del mes',
+  'tides.best.hint':
+    'Las más bajas entre las 8 y las 18 h: para los charcos, la pesca o tener más playa.',
+  'tides.best.item': '{^weekday} {day}, hacia las {time}: {height}',
+  'tides.method': 'Cómo leer la tabla',
+  'tides.method.size':
+    'En las mareas vivas, cerca de la luna nueva y la llena, el mar sube y baja más. En las muertas, cerca de los cuartos, cambia mucho menos.',
+  'tides.method.height':
+    'La altura se cuenta desde el nivel medio del mar en esta costa: +1,0 m es un metro por encima y −1,0 m, un metro por debajo. Las tablas náuticas la cuentan desde otro cero, así que sus alturas son mayores.',
+  'tides.method.how':
+    'Es una estimación propia, calculada con el Sol y la Luna. El viento, las olas y la presión pueden adelantar, retrasar o subir la marea.',
+  'tides.method.safety':
+    'No es una tabla oficial ni sirve para navegar. Con mar de fondo, no te acerques a los charcos aunque la marea esté baja.',
+  'tides.toSea': 'El mar ahora: marea, olas y agua',
+  'tides.places': 'La tabla de cada zona',
+  'seaPage.toTable': 'Ver la tabla del mes',
+  'served.description.tides':
+    'Tabla de mareas de Lanzarote, {month}. {today} (Horas de {place}.) Vivas, muertas y mejores bajamares.',
+  'served.description.tidesZone':
+    'Tabla de mareas de {place}, {month}. {today} Alturas, mareas vivas y muertas y las mejores bajamares.',
+
   'island.rain': 'Chubascos repartidos por la isla. Busca los claros.',
   'island.calima': 'Calima en toda la isla: cielo blanquecino y aire seco.',
   'island.calm': 'Calma en toda la isla.',

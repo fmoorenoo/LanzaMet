@@ -24,11 +24,13 @@ import {
 } from '../src/app/core/data/http/open-meteo.mappers';
 import { samePoint } from '../src/app/core/data/http/open-meteo.queries';
 import type { Lang } from '../src/app/core/i18n/i18n.model';
-import { langOfPath } from '../src/app/core/i18n/localized-paths';
+import { langOfPath, readPath } from '../src/app/core/i18n/localized-paths';
+import { servedTides } from '../src/app/served/served-tides';
 import { servedToday, type ServedToday, type ServedZone } from '../src/app/served/served-today';
 import type { GeoPoint } from '../src/app/core/models';
+import { islandDateKey } from '../src/app/core/utils/time';
 import type { Env } from './api.ts';
-import { rememberAhead } from './edge-cache.ts';
+import { remember, rememberAhead } from './edge-cache.ts';
 
 /*
  * The part of Cloudflare's HTMLRewriter used here (developers.cloudflare.com/workers/runtime-apis/html-rewriter),
@@ -148,6 +150,28 @@ async function wordsFor(
   }
 }
 
+/** A day's tides don't change: each table is worked out once a day, wherever it is asked for. */
+const TIDES = { ttlMs: 24 * 60 * MINUTE, staleMs: 0 };
+
+/** The words of a page of tides, or null for any other page. */
+function tidesFor(path: string): Promise<ServedToday | null> | null {
+  const address = readPath(path);
+  if (!address) return null;
+  const isTides = 'view' in address ? address.view === 'tides' : address.page === 'tides';
+  if (!isTides) return null;
+  const zone = 'view' in address ? address.zone : null;
+  const now = new Date();
+  return remember(`tides|${islandDateKey(now)}|${zone ?? ''}|${address.lang}`, TIDES, async () =>
+    JSON.stringify(servedTides(zone, now, address.lang)),
+  ).then(
+    ({ text }) => JSON.parse(text) as ServedToday,
+    (error: unknown) => {
+      console.error('[pages]', path, error);
+      return null;
+    },
+  );
+}
+
 /** Text for a <script type="application/json">: "<" can't close it. */
 const dataBlock = (data: object) =>
   `<script id="${SERVED_ID}" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
@@ -171,9 +195,10 @@ export function withToday(page: Response, path: string, today: ServedToday): Res
     .on('[data-served]', {
       element(place) {
         const slot = place.getAttribute('data-served') ?? '';
-        const text = today.texts[slot];
-        if (!text) return;
-        used[slot] = text;
+        const text: string | undefined = today.texts[slot];
+        if (text === undefined) return;
+        // The app works the tables out itself, at once: nothing to hand over.
+        if (!slot.startsWith('tides.')) used[slot] = text;
         place.setInnerContent(text);
       },
     })
@@ -204,7 +229,8 @@ export async function servePage(
   headers.delete('if-modified-since');
   const [page, today] = await Promise.all([
     assets.fetch(new Request(request, { headers })),
-    wordsFor(langOfPath(url.pathname), load, context),
+    // The month of tides comes from the calendar alone; the rest, from the forecast.
+    tidesFor(url.pathname) ?? wordsFor(langOfPath(url.pathname), load, context),
   ]);
   const isPage = page.status === 200 && /^text\/html/.test(page.headers.get('content-type') ?? '');
   return isPage && today ? withToday(page, url.pathname, today) : page;

@@ -144,7 +144,7 @@ export const en: Messages = {
     'Météo-France models. As the model doesn’t reach the shore, each area’s sea is read at an open-water point chosen by hand on the side its coast faces, 4 to 18 km out.',
   'about.method.tide.label': 'The tide',
   'about.method.tide':
-    'Estimated from the model’s sea level. Compared with a harmonic prediction at Arrecife, it runs 24 to 37 minutes early. It isn’t an official table and isn’t for navigation.',
+    'Estimated from the model’s sea level. The month’s table is worked out from the Sun and the Moon, fitted to a year of that model in each area. Against the Arrecife tide gauge, times usually differ by about 5 minutes, and by under 16 nine times out of ten. It isn’t an official table and isn’t for navigation.',
   'about.method.dust.label': 'Calima',
   'about.method.dust':
     'Dust in the air from the Copernicus service (CAMS), with an indicative threshold.',
@@ -446,6 +446,49 @@ export const en: Messages = {
     'Lanzarote tides, {date}. {tides} (Times for {place}.) Waves of {low} to {high} m depending on the coast.',
   'served.description.seaZone': 'Tides in {place}, {date}. {tides} {sea}',
   'served.description.plans': 'Where to go in Lanzarote, {date}: {plans}. {summary}',
+  'seo.title.tides': 'Lanzarote tide table: this month, day by day',
+  'seo.title.tidesZone': '{place} tide table: this month, day by day',
+  'seo.description.tides':
+    'Lanzarote tide table for the whole month: high and low tides for each day with their heights, spring and neap tides and the best low tides, in 9 areas.',
+  'seo.description.tidesZone':
+    '{place} ({area}) tide table for the whole month: high and low tides for each day with their heights, spring and neap tides and the best low tides.',
+  'seo.heading.tides': 'Lanzarote tide table',
+  'seo.heading.tidesZone': '{place} tide table',
+  'tides.crumb': 'Tide table',
+  'tides.month': '{month}',
+  'tides.day': '{weekday} {day}',
+  'tides.today': 'Today, {date}. {tides}',
+  'tides.previous': 'Previous month',
+  'tides.next': 'Next month',
+  'tides.print': 'Print',
+  'tides.caption': 'Estimated high and low tides for each day in {place}, with their heights',
+  'tides.col.day': 'Day',
+  'tides.size.vivas': 'Springs',
+  'tides.size.muertas': 'Neaps',
+  'tides.moon.nueva': 'New moon',
+  'tides.moon.creciente': 'First quarter',
+  'tides.moon.llena': 'Full moon',
+  'tides.moon.menguante': 'Last quarter',
+  'tides.best': 'The month’s best low tides',
+  'tides.best.hint': 'The lowest between 8:00 and 18:00: for rock pools, fishing or a wider beach.',
+  'tides.best.item': '{^weekday} {day}, around {time}: {height}',
+  'tides.method': 'How to read the table',
+  'tides.method.size':
+    'At spring tides, near the new and full moon, the sea rises and falls the most. At neap tides, near the quarters, it changes much less.',
+  'tides.method.height':
+    'Heights are counted from the mean sea level on this coast: +1.0 m is a metre above it and −1.0 m a metre below. Nautical tables count from a different zero, so their heights are larger.',
+  'tides.method.how':
+    'This is our own estimate, worked out from the Sun and the Moon. Wind, waves and air pressure can bring the tide forward, delay it or raise it.',
+  'tides.method.safety':
+    'It isn’t an official table and isn’t for navigation. When there is swell, stay away from the rock pools even at low tide.',
+  'tides.toSea': 'The sea now: tide, waves and water',
+  'tides.places': 'The table for each area',
+  'seaPage.toTable': 'See the month’s table',
+  'served.description.tides':
+    'Lanzarote tide table, {month}. {today} (Times for {place}.) Springs, neaps and best low tides.',
+  'served.description.tidesZone':
+    '{place} tide table, {month}. {today} Heights, spring and neap tides and the best low tides.',
+
   'island.rain': 'Showers scattered across the island. Look for the clear spells.',
   'island.calima': 'Calima across the island: a whitish sky and dry air.',
   'island.calm': 'Calm across the island.',

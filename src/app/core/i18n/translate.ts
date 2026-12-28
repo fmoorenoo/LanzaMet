@@ -89,6 +89,22 @@ export function formatDayMonth(day: IsoDate, lang: Lang): string {
   return format.format(new Date(`${day}T12:00:00Z`));
 }
 
+const monthFormats = new Map<Lang, Intl.DateTimeFormat>();
+
+/** "diciembre de 2026" / "December 2026", for "2026-12". */
+export function formatMonth(month: string, lang: Lang): string {
+  let format = monthFormats.get(lang);
+  if (!format) {
+    format = new Intl.DateTimeFormat(LOCALES[lang], {
+      timeZone: ISLAND_TIME_ZONE,
+      month: 'long',
+      year: 'numeric',
+    });
+    monthFormats.set(lang, format);
+  }
+  return format.format(new Date(`${month}-15T12:00:00Z`));
+}
+
 /** "2 h 10 min", "45 min", "un momento". */
 export function formatDuration(ms: number, lang: Lang): string {
   const minutes = Math.max(0, Math.round(ms / 60_000));
@@ -106,6 +122,7 @@ function formatValue(value: Formatted, lang: Lang): string {
   if ('duration' in value) return formatDuration(value.duration, lang);
   if ('weekday' in value) return formatWeekday(value.weekday, value.style, lang);
   if ('date' in value) return formatDayMonth(value.date, lang);
+  if ('month' in value) return formatMonth(value.month, lang);
   if ('day' in value) {
     if (value.day === value.today) return translate({ key: 'day.today' }, lang);
     const tomorrow = islandDateKey(addHours(new Date(`${value.today}T12:00:00Z`), 24));

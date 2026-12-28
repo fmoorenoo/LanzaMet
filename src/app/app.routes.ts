@@ -97,6 +97,31 @@ function pagesIn(lang: Lang): Routes {
       },
       loadComponent: () => import('./features/sea/sea.page').then((m) => m.SeaPage),
     },
+    // A month of tides, worked out without asking for any data.
+    {
+      path: path('tides'),
+      title: title('seo.title.tides'),
+      data: {
+        ...seo({ description: 'seo.description.tides', crumb: 'tides.crumb', image: 'sea' }),
+        page: 'tides',
+      },
+      loadComponent: () => import('./features/tides/tides.page').then((m) => m.TidesPage),
+    },
+    {
+      path: zone('tides'),
+      canMatch: [knownZone],
+      canActivate: [selectZone],
+      title: title('seo.title.tidesZone'),
+      data: {
+        ...seo({
+          description: 'seo.description.tidesZone',
+          parent: { label: 'tides.crumb', page: 'tides' },
+          image: 'sea',
+        }),
+        page: 'tides',
+      },
+      loadComponent: () => import('./features/tides/tides.page').then((m) => m.TidesPage),
+    },
     {
       path: path('plans'),
       title: title('seo.title.plans'),

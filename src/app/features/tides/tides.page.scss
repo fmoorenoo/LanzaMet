@@ -1,0 +1,341 @@
+:host {
+  display: block;
+  padding-bottom: var(--s-10);
+}
+
+.page-head {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: calc(var(--safe-top) + var(--s-6)) var(--gutter) var(--s-8);
+}
+
+.lead {
+  max-width: 44ch;
+  min-height: 2lh;
+  text-wrap: pretty;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-12);
+  padding: 0 var(--gutter);
+}
+
+.aside {
+  display: grid;
+  align-content: start;
+  gap: var(--s-10);
+}
+
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+// ── The month and its tools ───────────────────────────────────
+.month-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+}
+
+.month-name {
+  display: inline-block;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.on-paper {
+  display: none;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  margin-inline: calc(-1 * var(--s-3));
+}
+
+.tool {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--r-pill);
+  color: var(--c-ink);
+  transition: background-color var(--d-fast) ease;
+
+  &:disabled {
+    color: var(--c-ink-3);
+    opacity: 0.45;
+  }
+
+  lm-icon {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool:not(:disabled):hover {
+    background-color: var(--c-surface-sunken);
+  }
+}
+
+// ── The table ─────────────────────────────────────────────────
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  th,
+  td {
+    padding: var(--s-2) 0;
+    vertical-align: top;
+    font-weight: inherit;
+  }
+
+  thead th {
+    font-size: var(--fs-small);
+    font-weight: 640;
+    color: var(--c-ink-2);
+  }
+
+  thead th:first-child {
+    width: 30%;
+  }
+}
+
+.tide-row {
+  border-top: 1px solid var(--c-line);
+
+  // Brought into view under the top edge, not against it.
+  scroll-margin-block: 30vh;
+
+  // The days a short month doesn't have (prerendered: see tides.page.ts).
+  &:has(.day:empty) {
+    display: none;
+  }
+
+  &.is-today {
+    background-color: var(--c-accent-soft);
+    // The tint reaches a little past the text, without moving it.
+    box-shadow:
+      calc(-1 * var(--s-3)) 0 0 var(--c-accent-soft),
+      var(--s-3) 0 0 var(--c-accent-soft);
+
+    .day {
+      color: var(--c-accent);
+    }
+  }
+}
+
+.day,
+.size,
+.moon {
+  display: block;
+}
+
+.day {
+  font-weight: 640;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.size,
+.moon {
+  font-size: var(--fs-micro);
+  color: var(--c-ink-2);
+}
+
+.size {
+  font-weight: 600;
+  color: var(--c-sea);
+}
+
+.tide {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+
+  &:has(.time:empty) {
+    display: none;
+  }
+}
+
+.time {
+  min-width: 2.75rem;
+  font-weight: 640;
+}
+
+.height {
+  font-size: var(--fs-small);
+  color: var(--c-ink-2);
+}
+
+// ── The best low tides, and the words ─────────────────────────
+.best {
+  display: grid;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    padding: var(--s-3) 0;
+    border-top: 1px solid var(--c-line);
+    font-weight: 600;
+  }
+
+  lm-icon {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    color: var(--c-sea);
+  }
+}
+
+.prose {
+  max-width: 60ch;
+  color: var(--c-ink-2);
+  text-wrap: pretty;
+
+  &.is-warning {
+    font-weight: 600;
+    color: var(--c-ink);
+  }
+}
+
+.to-sea {
+  margin-left: calc(-1 * var(--s-3));
+
+  lm-icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+
+  .chip {
+    text-decoration: none;
+
+    &[aria-current] {
+      border-color: transparent;
+      background-color: var(--c-accent-soft);
+      color: var(--c-accent);
+    }
+  }
+}
+
+.page-foot {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 64rem) {
+  .page-head {
+    padding: var(--s-8) var(--s-12) var(--s-6);
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: var(--s-12) var(--s-16);
+    padding: 0 var(--s-12);
+  }
+
+  // One line a day: the two tides side by side.
+  .table td .tide {
+    display: inline-flex;
+    width: 50%;
+
+    &:has(.time:empty) {
+      display: none;
+    }
+  }
+
+  .day,
+  .size,
+  .moon {
+    display: inline-block;
+    margin-right: var(--s-2);
+  }
+
+  .day {
+    min-width: 3.25rem;
+  }
+
+  .size:empty,
+  .moon:empty {
+    display: none;
+  }
+
+  .table thead th:first-child {
+    width: 34%;
+  }
+}
+
+// ── On paper: the month on one sheet ──────────────────────────
+@media print {
+  :host {
+    padding: 0;
+  }
+
+  .page-head,
+  .aside,
+  .tools,
+  .page-foot {
+    display: none;
+  }
+
+  .content {
+    display: block;
+    padding: 0;
+  }
+
+  .on-paper {
+    display: inline;
+    margin-left: 2mm;
+    font-weight: 450;
+  }
+
+  .table {
+    font-size: 9pt;
+
+    th,
+    td {
+      padding: 0.9mm 0;
+    }
+
+    td .tide {
+      display: inline-flex;
+      width: 50%;
+    }
+  }
+
+  .day,
+  .size,
+  .moon {
+    display: inline-block;
+    margin-right: 2mm;
+  }
+
+  .tide-row {
+    break-inside: avoid;
+  }
+
+  .tide-row.is-today {
+    background: none;
+    box-shadow: none;
+  }
+}

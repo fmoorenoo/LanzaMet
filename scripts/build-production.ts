@@ -189,14 +189,29 @@ for (const [route, alternates] of versions) {
 // The language versions are named in each page's <head> (hreflang), not here
 // as well. Spanish first, then English, each in the same order.
 const ORDER: Record<string, string[]> = {
-  es: ['/', '/zonas', '/mar', '/donde-ir', '/tiempo/', '/mar/', '/sobre', '/legal'],
+  es: [
+    '/',
+    '/zonas',
+    '/viento',
+    '/mar',
+    '/mareas',
+    '/donde-ir',
+    '/tiempo/',
+    '/mar/',
+    '/mareas/',
+    '/sobre',
+    '/legal',
+  ],
   en: [
     '/en',
     '/en/places',
+    '/en/wind',
     '/en/sea',
+    '/en/tides',
     '/en/where-to-go',
     '/en/weather/',
     '/en/sea/',
+    '/en/tides/',
     '/en/about',
     '/en/legal',
   ],
