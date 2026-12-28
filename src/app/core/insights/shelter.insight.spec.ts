@@ -11,6 +11,7 @@ function zone(
   speedKmh: number,
   fromDegrees: number,
   waveHeightM = 0.5,
+  gustKmh = speedKmh + 8,
 ): ZoneConditions {
   const location = LOCATIONS.find((l) => l.id === id);
   if (!location) throw new Error(id);
@@ -20,7 +21,7 @@ function zone(
     location,
     weather: {
       ...weather,
-      current: { ...weather.current, wind: { speedKmh, gustKmh: speedKmh + 8, fromDegrees } },
+      current: { ...weather.current, wind: { speedKmh, gustKmh, fromDegrees } },
     },
     sea: sea && { ...sea, current: { ...sea.current, waveHeightM } },
   };
@@ -81,5 +82,16 @@ describe('where to go when it blows', () => {
       'famara',
     ]);
     expect(roughness(zones[0])).toBe(3);
+  });
+
+  it('counts the gusts: a light wind with fierce gusts is no shelter, nor a calm day', () => {
+    const gusty = zone('puerto-del-carmen', 13, 30, 0.5, 58);
+    const steady = zone('playa-blanca', 18, 30);
+    expect(byShelter([gusty, steady]).map((z) => z.location.id)).toEqual([
+      'playa-blanca',
+      'puerto-del-carmen',
+    ]);
+    expect(roughness(gusty)).toBe(3);
+    expect(windSituations([gusty]).has('calma')).toBe(false);
   });
 });

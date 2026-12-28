@@ -307,6 +307,8 @@ export const es = {
   'wind.unit': 'km/h',
   'wind.more': '{^from} · {gusts}',
   'wind.labelFrom': '{label} {from}',
+  'wind.withGusts': '{wind} con rachas fuertes',
+  'wind.strongGusts': 'Rachas fuertes',
   'wind.detail': '{speed} km/h',
   'wind.detailGusts': '{speed} km/h, rachas de {gust}',
   'wind.trend.sube': 'va a más',
@@ -425,6 +427,12 @@ export const es = {
   'island.northWindWaves': 'Viento y olas en el norte. El sur, resguardado.',
   'island.northWind': 'Más viento en el norte. El sur, resguardado.',
   'island.southWind': 'Esta vez el viento entra por el sur. El norte, más tranquilo.',
+  'island.northWindier': 'Sopla en toda la isla, y con más fuerza en el norte.',
+  'island.oceanWaves':
+    'Olas de hasta {height} m en el norte y el oeste. El sur y el este, con el mar más tranquilo.',
+  'island.leeWaves':
+    'Olas de hasta {height} m en el sur y el este. El norte y el oeste, con el mar más tranquilo.',
+  'island.windy': 'Viento en toda la isla, con rachas de hasta {gust} km/h.',
   'island.similar': 'Condiciones parecidas en toda la isla.',
 
   // ── The week ─────────────────────────────────────────────────
@@ -483,6 +491,10 @@ export const es = {
   'plan.shelter.title': 'Sin viento en {place}',
   'plan.shelter.reason':
     'El viento {from} apenas llega: {here} km/h, frente a {there} en {windiest}.',
+  'plan.shelter.titleLess': 'Menos viento en {place}',
+  'plan.shelter.reasonLess':
+    'El viento {from} llega con menos fuerza: {here} km/h, frente a {there} en {windiest}.',
+  'plan.shelter.reasonGusts': 'Rachas de {here} km/h, frente a las de {there} en {windiest}.',
   'plan.calmSea.title': 'Mar tranquilo en {place}',
   'plan.calmSea.reason': '{waves} según la previsión: el mar más tranquilo de la isla.',
   'plan.sunset.title': 'Atardecer en {place}',

@@ -6,7 +6,7 @@ import { DayKind } from './moment.insight';
 import { readSea } from './sea.insight';
 import { skyPhrase } from './sky.insight';
 import { SunTimes } from './sun.insight';
-import { readWind, windTrend } from './wind.insight';
+import { feltWindKmh, readWind, windLevelFor, windTrend } from './wind.insight';
 
 export type Mood = 'radiante' | 'bueno' | 'regular' | 'malo';
 
@@ -27,16 +27,30 @@ const SKY_SCORE: Readonly<Record<SkyCondition, number>> = {
   lluvia: 0,
 };
 
-/** 0–1: how inviting a beach is at this moment. */
+/** Gusts that lift dry sand, and gusts no towel survives (km/h). */
+const SANDY_GUST_KMH = 30;
+const HARSH_GUST_KMH = 55;
+
+/**
+ * 0–1: how inviting a beach is at this moment. The gusts weigh as much as the
+ * wind: sand flies with them, however light the average is.
+ */
 export function beachScore(weather: WeatherSnapshot, sea: SeaSnapshot | null): number {
   if (!weather.isDaylight) return 0;
   const t = weather.temperatureC;
   const warmth = t < 22 ? clamp((t - 16) / 6) : t <= 30 ? 1 : clamp(1 - (t - 30) / 6);
-  const wind = weather.wind.speedKmh <= 15 ? 1 : clamp(1 - (weather.wind.speedKmh - 15) / 22);
+  const felt = feltWindKmh(weather.wind);
+  const steady = felt <= 15 ? 1 : clamp(1 - (felt - 15) / 22);
+  const gusts = clamp(
+    1 - (weather.wind.gustKmh - SANDY_GUST_KMH) / (HARSH_GUST_KMH - SANDY_GUST_KMH),
+  );
+  const wind = Math.min(steady, gusts);
   const waves =
     sea == null ? 0.75 : sea.waveHeightM <= 0.8 ? 1 : clamp(1 - (sea.waveHeightM - 0.8) / 1.4);
   const score = 0.3 * SKY_SCORE[weather.sky] + 0.25 * warmth + 0.25 * wind + 0.2 * waves;
-  return weather.sky === 'lluvia' ? score * 0.25 : score;
+  if (weather.sky === 'lluvia') return score * 0.25;
+  // A strong wind spoils a beach whatever the sun does: no other virtue makes up for it.
+  return windLevelFor(felt) >= 3 ? score * 0.6 : score;
 }
 
 const SURF_COASTS = new Set(['N', 'NO', 'O']);
@@ -121,14 +135,14 @@ export function dayVerdict(input: VerdictInput): Verdict {
     return verdict(light === 'dawn' ? 'verdict.rain.dawn' : 'verdict.rain', sentence, 'malo');
   }
 
-  if (wind.level >= 3) {
+  if (wind.felt >= 3) {
     const headline =
       light === 'night'
         ? 'verdict.wind.night'
         : light === 'dawn'
           ? 'verdict.wind.dawn'
           : 'verdict.wind';
-    const sentence = planning ? msg('verdict.wind.sentence', { wind: wind.labelFrom }) : plain;
+    const sentence = planning ? msg('verdict.wind.sentence', { wind: wind.said }) : plain;
     return verdict(headline, sentence, 'regular');
   }
 
@@ -180,7 +194,7 @@ export function dayVerdict(input: VerdictInput): Verdict {
     if (t < COOL_NIGHT_C) return verdict('verdict.night.cool', plain, 'bueno');
     if (t >= WARM_NIGHT_C) return verdict('verdict.night.warm', plain, 'bueno');
     if (weather.sky === 'cubierto') return verdict('verdict.night.cloudy', plain, 'bueno');
-    if (weather.sky === 'despejado' && wind.level <= 1) {
+    if (weather.sky === 'despejado' && wind.felt <= 1) {
       return verdict('verdict.night.starry', plain, 'bueno');
     }
     return verdict('verdict.night.mild', plain, 'bueno');
@@ -223,11 +237,11 @@ export function dayVerdict(input: VerdictInput): Verdict {
     return verdict('verdict.strongSun', shade, 'bueno');
   }
 
-  if (wind.level === 2 && isClear(weather.sky)) {
+  if (wind.felt === 2 && isClear(weather.sky)) {
     return verdict(
       'verdict.sunnyWindy',
-      msg('verdict.sunnyWindy.sentence', { wind: wind.labelFrom, place }),
-      'bueno',
+      msg('verdict.sunnyWindy.sentence', { wind: wind.said, place }),
+      wind.gusty ? 'regular' : 'bueno',
     );
   }
 

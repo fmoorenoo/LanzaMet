@@ -81,6 +81,31 @@ describe('verdict', () => {
     expect(say(verdict.headline, 'en')).toBe('The wind is picking up');
   });
 
+  it('reads the gusts, not only the average wind', () => {
+    const gusty = { wind: { speedKmh: 16, gustKmh: 52, fromDegrees: 30 } };
+    const verdict = verdictAt('11:00', gusty);
+    expect(say(verdict.headline)).toBe('Sol, pero con viento');
+    expect(say(verdict.sentence)).toBe(
+      'Viento flojo del nordeste con rachas fuertes en Puerto del Carmen. ' +
+        'Para la toalla, mejor una playa resguardada.',
+    );
+    expect(verdict.mood).toBe('regular');
+
+    const gale = { wind: { speedKmh: 18, gustKmh: 60, fromDegrees: 30 } };
+    expect(say(verdictAt('11:00', gale).headline)).toBe('Sopla con ganas');
+    expect(say(verdictAt('23:00', gale).headline)).toBe('Noche de viento');
+  });
+
+  it('scores a beach lower the stronger its gusts, with the same wind', () => {
+    const scores = [20, 40, 45, 60].map((gustKmh) =>
+      beachScore({ ...sunnyCalm, wind: { speedKmh: 14, gustKmh, fromDegrees: 30 } }, calmSea),
+    );
+    expect(scores).toEqual([...scores].sort((a, b) => b - a));
+    expect(new Set(scores).size).toBe(4);
+    // Whatever the sun does, a strong wind is no beach plan (the plans ask for 0.74).
+    expect(scores[3]).toBeLessThan(0.74);
+  });
+
   it('scores no beach at night', () => {
     expect(beachScore({ ...sunnyCalm, isDaylight: false }, null)).toBe(0);
   });

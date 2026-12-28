@@ -28,16 +28,26 @@ export type WindLevel = 0 | 1 | 2 | 3 | 4;
 
 export interface WindReading {
   readonly level: WindLevel;
+  /**
+   * The level as it is felt, gusts included: what every decision reads (is it
+   * a beach day, which coast is sheltered). `level` stays the measured speed's,
+   * as the scale and the gauges show it.
+   */
+  readonly felt: WindLevel;
+  /** The gusts are news: much stronger than the wind's own level says. */
+  readonly gusty: boolean;
   /** "Viento flojo" */
   readonly label: Msg;
   /** The level alone, for a scale: "Flojo" */
   readonly scale: Msg;
-  /** For sentences: "brisa suave" */
+  /** For sentences: "brisa suave", "brisa suave con rachas fuertes" */
   readonly phrase: Msg;
   /** "del nordeste" */
   readonly from: Msg;
-  /** "Brisa suave del nordeste" */
+  /** "Viento flojo del nordeste": beside the figures, which already give the gusts. */
   readonly labelFrom: Msg;
+  /** The same for sentences with no figures: "Viento flojo del nordeste con rachas fuertes" */
+  readonly said: Msg;
   readonly direction: CardinalDirection;
   /** The north-easterly trade wind that shapes Lanzarote's weather. */
   readonly isTradeWind: boolean;
@@ -60,6 +70,28 @@ export interface WindReading {
  * | 4     | Muy fuerte | ≥ 50  | 7+       | Hard to walk against                  |
  */
 export const WIND_LEVEL_MAX: readonly number[] = [6, 20, 29, 50, Infinity];
+
+/**
+ * A gust counts as the steady wind that is just as uncomfortable: the gust
+ * over 1.85, the "gust equivalent mean" of the Lawson criteria for wind
+ * comfort. In Lanzarote the forecast's gusts are usually 1.6 to 1.9 times the
+ * wind (checked over two months, 2026-12-28), so an ordinary day reads the
+ * same and only a gusty one moves up: 16 km/h with gusts of 52 is felt as 28.
+ */
+const GUST_FACTOR = 1.85;
+
+/** From this gust on (km/h, Beaufort 6) a light or moderate wind is said with its gusts. */
+const STRONG_GUST_KMH = 40;
+
+/** The wind as it is felt, km/h: its speed, or its gusts when they weigh more. */
+export function feltWindKmh(wind: Wind): number {
+  return Math.max(wind.speedKmh, wind.gustKmh / GUST_FACTOR);
+}
+
+export function windLevelFor(speedKmh: number): WindLevel {
+  const index = WIND_LEVEL_MAX.findIndex((max) => speedKmh < max);
+  return (index === -1 ? 4 : index) as WindLevel;
+}
 
 /** Above this the scale is full: the speed at which bars and gauges stop growing. */
 export const WIND_SCALE_TOP_KMH = 60;
@@ -130,18 +162,25 @@ export function windSteps(speedKmh: number): number {
 }
 
 export function readWind(wind: Wind): WindReading {
-  const index = WIND_LEVEL_MAX.findIndex((max) => wind.speedKmh < max);
-  const level = (index === -1 ? 4 : index) as WindLevel;
+  const level = windLevelFor(wind.speedKmh);
+  const felt = windLevelFor(feltWindKmh(wind));
+  const gusty = level <= 2 && (wind.gustKmh >= STRONG_GUST_KMH || (felt >= 2 && felt > level));
   const direction = toCardinal(wind.fromDegrees);
   const label = msg(`wind.level.${level}.label`);
   const from = fromDirection(wind.fromDegrees);
+  const labelFrom = msg('wind.labelFrom', { label, from });
+  // "Barely any wind with strong gusts" would contradict itself: a breeze, then.
+  const phrase = msg(`wind.level.${gusty && level === 0 ? 1 : level}.phrase`);
   return {
     level,
+    felt,
+    gusty,
     label,
     scale: msg(`wind.scale.${level}`),
-    phrase: msg(`wind.level.${level}.phrase`),
+    phrase: gusty ? msg('wind.withGusts', { wind: phrase }) : phrase,
     from,
-    labelFrom: msg('wind.labelFrom', { label, from }),
+    labelFrom,
+    said: gusty ? msg('wind.withGusts', { wind: labelFrom }) : labelFrom,
     direction,
     isTradeWind: (direction === 'N' || direction === 'NE') && wind.speedKmh >= 15,
     detail:
@@ -154,13 +193,14 @@ export function readWind(wind: Wind): WindReading {
 
 export type Trend = 'sube' | 'baja' | 'estable';
 
-/** Compares the next few hours with now. */
+/** Compares the next few hours with now, as the wind is felt. */
 export function windTrend(now: WeatherSnapshot, upcoming: readonly WeatherSnapshot[]): Trend {
-  const ahead = upcoming.slice(1, 6).map((h) => h.wind.speedKmh);
+  const speed = feltWindKmh(now.wind);
+  const ahead = upcoming.slice(1, 6).map((h) => feltWindKmh(h.wind));
   if (ahead.length === 0) return 'estable';
   const max = Math.max(...ahead);
   const min = Math.min(...ahead);
-  if (max >= now.wind.speedKmh + 7 && max >= 20) return 'sube';
-  if (min <= now.wind.speedKmh - 7) return 'baja';
+  if (max >= speed + 7 && max >= 20) return 'sube';
+  if (min <= speed - 7) return 'baja';
   return 'estable';
 }

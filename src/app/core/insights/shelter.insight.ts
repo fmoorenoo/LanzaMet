@@ -1,6 +1,6 @@
 import { ZoneConditions } from '../models';
 import { seaLevelFor } from './sea.insight';
-import { readWind } from './wind.insight';
+import { feltWindKmh, readWind } from './wind.insight';
 
 /*
  * Where to go when it blows: the kinds of day that decide which coast is
@@ -14,7 +14,7 @@ export type WindSituation = 'alisio' | 'mar-de-fondo' | 'sur' | 'calma';
 
 export const WIND_SITUATIONS: readonly WindSituation[] = ['alisio', 'mar-de-fondo', 'sur', 'calma'];
 
-/** Below this everywhere (km/h), the island is calm and the direction says nothing. */
+/** Below this everywhere (km/h, as felt), the island is calm and the direction says nothing. */
 const CALM_MAX_KMH = 15;
 
 /** Coasts open to the Atlantic swell from the north and west. */
@@ -49,7 +49,7 @@ export function windSituations(zones: readonly ZoneConditions[]): ReadonlySet<Wi
   const found = new Set<WindSituation>();
   if (zones.length === 0) return found;
 
-  const maxWind = Math.max(...zones.map((z) => z.weather.current.wind.speedKmh));
+  const maxWind = Math.max(...zones.map((z) => feltWindKmh(z.weather.current.wind)));
   if (maxWind < CALM_MAX_KMH) {
     found.add('calma');
   } else {
@@ -70,12 +70,12 @@ export function windSituations(zones: readonly ZoneConditions[]): ReadonlySet<Wi
 }
 
 /**
- * How rough a place is now, 0–4: the worse of its wind and its sea, on the
+ * How rough a place is now, 0–4: the worse of its wind (gusts included) and its sea, on the
  * scales the rest of the app reads them with. Without a sea forecast, the
  * wind alone.
  */
 export function roughness(zone: ZoneConditions): number {
-  const wind = readWind(zone.weather.current.wind).level;
+  const wind = readWind(zone.weather.current.wind).felt;
   const sea = zone.sea ? seaLevelFor(zone.sea.current.waveHeightM) : 0;
   return Math.max(wind, sea);
 }
@@ -85,7 +85,7 @@ export function byShelter(zones: readonly ZoneConditions[]): ZoneConditions[] {
   return [...zones].sort(
     (a, b) =>
       roughness(a) - roughness(b) ||
-      a.weather.current.wind.speedKmh - b.weather.current.wind.speedKmh ||
+      feltWindKmh(a.weather.current.wind) - feltWindKmh(b.weather.current.wind) ||
       (a.sea?.current.waveHeightM ?? 0) - (b.sea?.current.waveHeightM ?? 0) ||
       a.location.name.localeCompare(b.location.name),
   );

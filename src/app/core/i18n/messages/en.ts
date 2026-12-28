@@ -301,6 +301,8 @@ export const en: Messages = {
   'wind.unit': 'km/h',
   'wind.more': '{^from} · {gusts}',
   'wind.labelFrom': '{label} {from}',
+  'wind.withGusts': '{wind} with strong gusts',
+  'wind.strongGusts': 'Strong gusts',
   'wind.detail': '{speed} km/h',
   'wind.detailGusts': '{speed} km/h, gusts of {gust}',
   'wind.trend.sube': 'picking up',
@@ -420,6 +422,12 @@ export const en: Messages = {
   'island.northWindWaves': 'Wind and waves in the north. The south is sheltered.',
   'island.northWind': 'More wind in the north. The south is sheltered.',
   'island.southWind': 'This time the wind comes from the south. The north is calmer.',
+  'island.northWindier': 'Windy across the island, and more so in the north.',
+  'island.oceanWaves':
+    'Waves of up to {height} m in the north and west. The south and east have the calmer sea.',
+  'island.leeWaves':
+    'Waves of up to {height} m in the south and east. The north and west have the calmer sea.',
+  'island.windy': 'Windy across the island, with gusts of up to {gust} km/h.',
   'island.similar': 'Similar conditions across the island.',
 
   // ── The week ─────────────────────────────────────────────────
@@ -479,6 +487,10 @@ export const en: Messages = {
   'plan.shelter.title': 'Out of the wind in {place}',
   'plan.shelter.reason':
     'The wind {from} barely gets there: {here} km/h, against {there} in {windiest}.',
+  'plan.shelter.titleLess': 'Less wind in {place}',
+  'plan.shelter.reasonLess':
+    'The wind {from} loses strength there: {here} km/h, against {there} in {windiest}.',
+  'plan.shelter.reasonGusts': 'Gusts of {here} km/h, against {there} in {windiest}.',
   'plan.calmSea.title': 'Calm water in {place}',
   'plan.calmSea.reason': '{waves} in the forecast: the calmest sea on the island.',
   'plan.sunset.title': 'Sunset in {place}',

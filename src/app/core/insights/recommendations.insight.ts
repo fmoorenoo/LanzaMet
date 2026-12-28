@@ -7,11 +7,11 @@ import {
   ZoneConditions,
 } from '../models';
 import { clamp } from '../utils/math';
-import { addHours, islandDateKey, islandHour, minutesBetween, toDate } from '../utils/time';
+import { addHours, islandDateKey, minutesBetween, toDate } from '../utils/time';
 import { describeWaves, readSea } from './sea.insight';
 import { skyPhrase } from './sky.insight';
 import { beachScore } from './verdict.insight';
-import { readWind } from './wind.insight';
+import { feltWindKmh, readWind } from './wind.insight';
 
 /*
  * Turns island-wide conditions into a handful of concrete suggestions. They
@@ -86,10 +86,21 @@ function bestWindow(
   return best;
 }
 
-function toTimeWindow(window: Window): TimeWindow {
+/** From its first hour to the end of its last one, or to `until` (the sunset) if it comes first. */
+function toTimeWindow(window: Window, until: Date | null = null): TimeWindow {
   const first = window.points[0].time;
   const last = window.points[window.points.length - 1].time;
-  return { from: first.toISOString(), to: addHours(last, 1).toISOString() };
+  const end = addHours(last, 1);
+  return {
+    from: first.toISOString(),
+    to: (until && until > last && until < end ? until : end).toISOString(),
+  };
+}
+
+/** The sunset of the island day `at` falls on, when the provider gives it. */
+function sunsetOf(zone: ZoneConditions, at: Date): Date | null {
+  const day = zone.weather.daily.find((d) => d.date === islandDateKey(at));
+  return day?.sunset ? toDate(day.sunset) : null;
 }
 
 function middle<T>(items: readonly T[]): T {
@@ -102,8 +113,56 @@ function walkScore(p: HourPoint): number {
   const t = p.weather.temperatureC;
   const comfort = t < 18 ? clamp(1 - (18 - t) / 5) : t <= 25 ? 1 : clamp(1 - (t - 25) / 5);
   const sun = p.weather.uvIndex <= 4 ? 1 : 0.35;
-  const wind = p.weather.wind.speedKmh <= 25 ? 1 : 0.5;
+  const wind = feltWindKmh(p.weather.wind) <= 25 ? 1 : 0.5;
   return p.weather.sky === 'lluvia' ? 0 : comfort * sun * wind;
+}
+
+type WalkPart = 'morning' | 'evening';
+
+interface Walk {
+  readonly zone: ZoneConditions;
+  readonly window: Window;
+  readonly part: WalkPart;
+}
+
+/** How far ahead a walk is worth planning (hours). */
+const WALK_AHEAD_H = 20;
+
+/**
+ * The two moments of a day for a walk, by its sun: the first three hours of
+ * light, and from two hours before sunset until the dusk after it. Never the
+ * whole day: "a walk from 09:00 to 23:00" is no plan.
+ */
+function walkParts(zone: ZoneConditions): { part: WalkPart; from: Date; to: Date }[] {
+  return zone.weather.daily.flatMap((day) => {
+    if (!day.sunrise || !day.sunset) return [];
+    const sunrise = toDate(day.sunrise);
+    const sunset = toDate(day.sunset);
+    return [
+      { part: 'morning' as const, from: sunrise, to: addHours(sunrise, 3) },
+      { part: 'evening' as const, from: addHours(sunset, -2), to: addHours(sunset, 1) },
+    ];
+  });
+}
+
+/** Whole hours inside each part; the best walk is the most pleasant one, and the sooner of two alike. */
+function bestWalk(zones: readonly ZoneConditions[], now: Date): Walk | null {
+  let best: Walk | null = null;
+  for (const zone of zones) {
+    const hours = hourPoints(zone).filter((p) => {
+      const ahead = minutesBetween(now, p.time);
+      return ahead > -60 && ahead < WALK_AHEAD_H * 60;
+    });
+    for (const { part, from, to } of walkParts(zone)) {
+      const inside = hours.filter((p) => p.time >= from && addHours(p.time, 1) <= to);
+      const window = bestWindow(inside, walkScore, 0.8);
+      if (!window) continue;
+      const sooner = best !== null && window.points[0].time < best.window.points[0].time;
+      const gain = best === null ? Infinity : window.total - best.window.total;
+      if (gain > 0.01 || (gain > -0.01 && sooner)) best = { zone, window, part };
+    }
+  }
+  return best;
 }
 
 export function buildRecommendations(
@@ -137,33 +196,42 @@ export function buildRecommendations(
       locationId: beach.zone.location.id,
       title: msg('plan.beach.title', { place: beach.zone.location.name }),
       reason: context.coastalWarning ? msg('plan.beach.warning', { reason }) : reason,
-      window: toTimeWindow(beach.window),
+      window: toTimeWindow(beach.window, sunsetOf(beach.zone, beach.window.points[0].time)),
       score: 0.7 + 0.3 * beach.window.average,
     });
     used.add(beach.zone.location.id);
   }
 
   // ── Out of the wind ────────────────────────────────────────
-  const windiest = [...zones].sort(
-    (a, b) => b.weather.current.wind.speedKmh - a.weather.current.wind.speedKmh,
-  )[0];
-  if (isDaytime && windiest.weather.current.wind.speedKmh >= 22) {
-    const calm = [...bathing].sort(
-      (a, b) => a.weather.current.wind.speedKmh - b.weather.current.wind.speedKmh,
-    );
+  // Compared as the wind is felt, so a place with fierce gusts is never "out of the wind".
+  const felt = (z: ZoneConditions) => feltWindKmh(z.weather.current.wind);
+  const windiest = [...zones].sort((a, b) => felt(b) - felt(a))[0];
+  if (isDaytime && felt(windiest) >= 22) {
+    const calm = [...bathing].sort((a, b) => felt(a) - felt(b));
     const pick = calm.find((z) => !used.has(z.location.id)) ?? calm[0];
-    const gap = windiest.weather.current.wind.speedKmh - (pick?.weather.current.wind.speedKmh ?? 0);
+    const gap = felt(windiest) - (pick ? felt(pick) : 0);
     if (pick && gap >= 8) {
-      const wind = readWind(windiest.weather.current.wind);
+      const here = pick.weather.current.wind;
+      const there = windiest.weather.current.wind;
+      const isCalm = readWind(here).felt <= 1;
+      // The figures that tell the two apart: their winds or, when those are alike, their gusts.
+      const bySpeed = there.speedKmh - here.speedKmh >= 8;
+      const reason = !bySpeed
+        ? 'plan.shelter.reasonGusts'
+        : isCalm
+          ? 'plan.shelter.reason'
+          : 'plan.shelter.reasonLess';
       recommendations.push({
         id: 'resguardo',
         kind: 'resguardo',
         locationId: pick.location.id,
-        title: msg('plan.shelter.title', { place: pick.location.name }),
-        reason: msg('plan.shelter.reason', {
-          from: wind.from,
-          here: pick.weather.current.wind.speedKmh,
-          there: windiest.weather.current.wind.speedKmh,
+        title: msg(isCalm ? 'plan.shelter.title' : 'plan.shelter.titleLess', {
+          place: pick.location.name,
+        }),
+        reason: msg(reason, {
+          from: readWind(there).from,
+          here: Math.round(bySpeed ? here.speedKmh : here.gustKmh),
+          there: Math.round(bySpeed ? there.speedKmh : there.gustKmh),
           windiest: windiest.location.name,
         }),
         score: 0.72 + clamp(gap / 60) * 0.2,
@@ -234,30 +302,15 @@ export function buildRecommendations(
       z.location.area !== 'norte' &&
       z.location.area !== 'oeste',
   );
-  let walk: { zone: ZoneConditions; window: Window } | null = null;
-  for (const zone of promenades) {
-    const hours = hourPoints(zone).filter((p) => {
-      const h = islandHour(p.time);
-      return (
-        minutesBetween(now, p.time) > -60 &&
-        h >= 7 &&
-        h <= 22 &&
-        minutesBetween(now, p.time) < 20 * 60
-      );
-    });
-    const window = bestWindow(hours, walkScore, 0.8);
-    if (window && (!walk || window.total > walk.window.total)) walk = { zone, window };
-  }
+  const walk = bestWalk(promenades, now);
   if (walk) {
-    const first = walk.window.points[0];
-    const morning = islandHour(first.time) < 12;
-    const temp = Math.round(first.weather.temperatureC);
+    const temp = Math.round(middle(walk.window.points).weather.temperatureC);
     recommendations.push({
       id: 'paseo',
       kind: 'paseo',
       locationId: walk.zone.location.id,
       title: msg('plan.walk.title', { place: walk.zone.location.name }),
-      reason: msg(morning ? 'plan.walk.morning' : 'plan.walk.evening', { temp }),
+      reason: msg(`plan.walk.${walk.part}`, { temp }),
       window: toTimeWindow(walk.window),
       score: 0.6,
     });
@@ -268,7 +321,7 @@ export function buildRecommendations(
     .filter((z) => z.sea && ['N', 'NO', 'O'].includes(z.location.facing))
     .filter((z) => {
       const h = z.sea?.current.waveHeightM ?? 0;
-      return h >= 1.2 && h <= 3 && z.weather.current.wind.speedKmh < 38;
+      return h >= 1.2 && h <= 3 && felt(z) < 38;
     })
     .sort((a, b) => (b.sea?.current.waveHeightM ?? 0) - (a.sea?.current.waveHeightM ?? 0))[0];
   if (seaPlans && surf?.sea) {

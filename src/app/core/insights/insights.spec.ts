@@ -49,6 +49,24 @@ describe('wind', () => {
     expect(inLang('en', level(24).scale)).toBe('Moderate');
   });
 
+  it('feels the gusts when they weigh more than the wind, and leaves an ordinary day alone', () => {
+    const read = (speedKmh: number, gustKmh: number) =>
+      readWind({ speedKmh, gustKmh, fromDegrees: 45 });
+    // Puerto del Carmen on 28 December 2026.
+    const gusty = read(16, 52);
+    expect([gusty.level, gusty.felt, gusty.gusty]).toEqual([1, 2, true]);
+    expect(es(gusty.phrase)).toBe('brisa suave con rachas fuertes');
+    expect(es(gusty.said)).toBe('Viento flojo del nordeste con rachas fuertes');
+    expect(inLang('en', gusty.phrase)).toBe('a light breeze with strong gusts');
+    // Beside the figures the label stays the scale's own.
+    expect(es(gusty.labelFrom)).toBe('Viento flojo del nordeste');
+    expect(read(16, 60).felt).toBe(3);
+
+    const ordinary = read(16, 28);
+    expect([ordinary.level, ordinary.felt, ordinary.gusty]).toEqual([1, 1, false]);
+    expect(es(read(4, 45).phrase)).toBe('brisa suave con rachas fuertes');
+  });
+
   it('fills a gauge one step per level, by how far into the level the speed is', () => {
     expect(windSteps(0)).toBe(0);
     expect(windSteps(6)).toBe(1);
