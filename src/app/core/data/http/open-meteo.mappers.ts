@@ -38,7 +38,16 @@ export const CALIMA_DUST_UGM3 = 100;
 const HOURLY_STEPS = 7 * 24;
 const DAYS = 7;
 
-const toIso = (unixSeconds: number) => new Date(unixSeconds * 1000).toISOString();
+const isoTimes = new Map<number, string>();
+/** Every place and every series share the same hours: each is written once. */
+function toIso(unixSeconds: number): string {
+  let iso = isoTimes.get(unixSeconds);
+  if (iso === undefined) {
+    iso = new Date(unixSeconds * 1000).toISOString();
+    isoTimes.set(unixSeconds, iso);
+  }
+  return iso;
+}
 /**
  * Sunrise and sunset come to the second (08:00:52) but are shown to the
  * minute. Rounded to the nearest one, as almanacs do, they are never more
@@ -228,6 +237,13 @@ function currentSnapshot(
 function dailyForecasts(dto: ForecastDto, hourly: readonly WeatherSnapshot[]): DailyForecast[] {
   const d = dto.daily;
   const days: DailyForecast[] = [];
+  const hoursByDate = new Map<string, WeatherSnapshot[]>();
+  for (const hour of hourly) {
+    const date = islandDateKey(new Date(hour.time));
+    const known = hoursByDate.get(date);
+    if (known) known.push(hour);
+    else hoursByDate.set(date, [hour]);
+  }
   d.time.forEach((t, i) => {
     const values = [
       d.temperature_2m_max[i],
@@ -244,7 +260,7 @@ function dailyForecasts(dto: ForecastDto, hourly: readonly WeatherSnapshot[]): D
     const sunset = d.sunset[i];
     // `t` is local midnight; noon is safely inside the same island day.
     const date = islandDateKey(addHours(new Date(t * 1000), 12));
-    const dayHours = hourly.filter((h) => islandDateKey(new Date(h.time)) === date);
+    const dayHours = hoursByDate.get(date) ?? [];
     const sky = daySky(dayHours);
     if (!sky) return;
     // The provider's daily mean; failing that, the average of the day's hours we hold.
