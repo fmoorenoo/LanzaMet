@@ -1,0 +1,379 @@
+:host {
+  display: block;
+  padding-bottom: var(--s-10);
+}
+
+.page-head {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  padding: calc(var(--safe-top) + var(--s-6)) var(--gutter) var(--s-8);
+}
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-12);
+  padding: 0 var(--gutter);
+}
+
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+// Until the words come, their room is kept; what has none to say then takes no room.
+.skeleton:empty {
+  min-width: 4rem;
+  min-height: 1lh;
+}
+
+:host(.is-known) .skeleton:empty {
+  display: none;
+}
+
+// The drawings are as small while they load as they are later.
+.glyph.skeleton:empty {
+  min-width: 0;
+  min-height: 0;
+}
+
+// ── The answer ────────────────────────────────────────────────
+.date {
+  font-weight: 600;
+  color: var(--c-ink-2);
+
+  &:empty {
+    width: 12rem;
+  }
+}
+
+.lead {
+  max-width: 24ch;
+  margin-top: var(--s-2);
+  font-size: 1.5rem;
+  font-weight: 660;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+
+  &:empty {
+    width: 100%;
+    min-height: 2lh;
+  }
+}
+
+.summary {
+  max-width: 44ch;
+  min-height: 2lh;
+  text-wrap: pretty;
+}
+
+// ── Compared with today ───────────────────────────────────────
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+}
+
+.change {
+  padding: 0.125rem var(--s-3);
+  border-radius: var(--r-pill);
+  background-color: var(--c-accent-soft);
+  color: var(--c-accent);
+  font-size: var(--fs-small);
+  font-weight: 640;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-5);
+}
+
+.fact {
+  display: grid;
+  align-content: start;
+  gap: var(--s-1);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--c-line);
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: var(--fs-small);
+    color: var(--c-ink-2);
+  }
+
+  dt lm-icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+
+  dd {
+    display: grid;
+    justify-items: start;
+  }
+}
+
+.value {
+  font-size: 1.1875rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+
+.before {
+  font-size: var(--fs-small);
+  color: var(--c-ink-2);
+}
+
+// ── The day by parts ──────────────────────────────────────────
+.part {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--c-line);
+
+  .glyph {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+.part-name {
+  font-size: inherit;
+  font-weight: 640;
+}
+
+.part-sky,
+.part-wind {
+  font-size: var(--fs-small);
+  color: var(--c-ink-2);
+}
+
+.part-temp {
+  font-size: 1.1875rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+
+// ── The places: the columns of the home page's list (island-now) ──
+.places {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.75rem auto auto;
+  column-gap: var(--s-3);
+}
+
+.place-item {
+  display: contents;
+}
+
+.place {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--c-line);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--d-press) var(--ease-out);
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+  }
+}
+
+.place-text {
+  min-width: 0;
+  display: grid;
+  gap: 0.0625rem;
+}
+
+.name {
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+
+.words {
+  overflow: hidden;
+  font-size: var(--fs-small);
+  color: var(--c-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--c-ink-2);
+}
+
+.temps {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: var(--s-1);
+  min-width: 3.25rem;
+
+  .skeleton:empty {
+    min-width: 1.5rem;
+  }
+}
+
+.max {
+  font-size: 1.1875rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+}
+
+.min {
+  font-size: var(--fs-small);
+  color: var(--c-ink-2);
+}
+
+.wind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  min-width: 5.25rem;
+  height: 1.625rem;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background-color: oklch(
+    var(--wind-bg-l) calc(var(--wind-bg-c) * var(--wind-tint, 1)) var(--wind-hue)
+  );
+  color: oklch(var(--wind-ink-l) calc(var(--wind-ink-c) * var(--wind-tint, 1)) var(--wind-hue));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+
+  &.is-waiting {
+    background-color: var(--c-surface-sunken);
+    color: var(--c-ink-2);
+  }
+}
+
+.wind-arrow {
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// ── Plans, sea and sun ────────────────────────────────────────
+.plan-skeleton {
+  height: 15rem;
+  border-radius: var(--r-lg);
+}
+
+.prose {
+  max-width: 60ch;
+  color: var(--c-ink-2);
+  text-wrap: pretty;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  margin-inline: calc(-1 * var(--s-3));
+
+  lm-icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+}
+
+// The narrowest phones: the figures matter more than the sky's drawing.
+@media (max-width: 23rem) {
+  .places {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--s-2);
+  }
+
+  .place .glyph {
+    display: none;
+  }
+
+  .words {
+    white-space: normal;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (min-width: 64rem) {
+  .page-head {
+    padding: var(--s-8) var(--s-12) var(--s-6);
+  }
+
+  .lead {
+    max-width: 48ch;
+
+    &:empty {
+      width: 28rem;
+      min-height: 1lh;
+    }
+  }
+
+  .summary {
+    max-width: 64ch;
+    min-height: 1lh;
+  }
+
+  .content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-12) var(--s-16);
+    padding: 0 var(--s-12);
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  // Three columns, read down each one, as on the home page.
+  .places {
+    grid-template-columns: repeat(3, minmax(0, 1fr) 1.75rem auto auto);
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+  }
+
+  .place {
+    grid-column: span 4;
+    padding-inline: 0 var(--s-5);
+  }
+}

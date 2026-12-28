@@ -12,6 +12,7 @@ import { Lang } from './i18n.model';
 /** The site's pages, by a stable English name. */
 export type PageId =
   | 'today'
+  | 'tomorrow'
   | 'zones'
   | 'sea'
   | 'tides'
@@ -28,6 +29,7 @@ export type ZoneView = 'weather' | 'sea' | 'tides';
 /** Each page's word in each language; the home page has none. */
 export const PAGE_SLUGS: Readonly<Record<PageId, Readonly<Record<Lang, string>>>> = {
   today: { es: '', en: '' },
+  tomorrow: { es: 'manana', en: 'tomorrow' },
   zones: { es: 'zonas', en: 'places' },
   sea: { es: 'mar', en: 'sea' },
   tides: { es: 'mareas', en: 'tides' },

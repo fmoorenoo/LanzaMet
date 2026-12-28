@@ -35,12 +35,15 @@ describe("today's data written into the pages", () => {
     for (const lang of LANGS) {
       const { descriptions } = today[lang];
       const paths = [
-        ...(['today', 'zones', 'wind', 'sea', 'plans'] as const).map((p) => pagePath(p, lang)),
+        ...(['today', 'tomorrow', 'zones', 'wind', 'sea', 'plans'] as const).map((p) =>
+          pagePath(p, lang),
+        ),
         ...LOCATIONS.flatMap((l) => [zonePath('weather', l.id, lang), zonePath('sea', l.id, lang)]),
       ];
       for (const path of paths) {
         const text = descriptions[path];
-        expect(text, path).toContain(lang === 'es' ? '28 de diciembre' : '28 December');
+        const day = path === pagePath('tomorrow', lang) ? 29 : 28;
+        expect(text, path).toContain(lang === 'es' ? `${day} de diciembre` : `${day} December`);
         expect(text, path).not.toMatch(/[{}]|undefined|NaN|null| {2}|\.\./);
       }
     }
@@ -59,6 +62,10 @@ describe("today's data written into the pages", () => {
   });
 
   it('says nothing without places', () => {
-    expect(servedToday([], now, 'es')).toEqual({ texts: {}, descriptions: {} });
+    expect(servedToday([], now, 'es')).toEqual({
+      day: '2026-12-28',
+      texts: {},
+      descriptions: {},
+    });
   });
 });

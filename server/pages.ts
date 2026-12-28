@@ -147,7 +147,12 @@ async function wordsFor(
         () => writeWords(lang, load),
         (work) => context.waitUntil(work),
       ).then((copy) => copy.text);
-  const words = text.then((found) => (found === null ? null : (JSON.parse(found) as ServedToday)));
+  const words = text.then((found) => {
+    if (found === null) return null;
+    const today = JSON.parse(found) as ServedToday;
+    // Just after midnight the copy still speaks of yesterday: its "tomorrow" is today.
+    return today.day === islandDateKey(new Date()) ? today : null;
+  });
   // A page that gives up waiting still lets the work end, for the next one.
   context.waitUntil(words.catch(() => undefined));
   let timer: ReturnType<typeof setTimeout> | undefined;

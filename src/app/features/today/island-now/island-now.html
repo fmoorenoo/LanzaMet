@@ -82,6 +82,12 @@
 </ul>
 
 <p class="more">
+  @if (days.isToday()) {
+    <a id="island-tomorrow-link" class="btn btn--quiet" [routerLink]="'tomorrow' | path">
+      <lm-icon name="calendar" />
+      {{ 'tomorrow.link' | t }}
+    </a>
+  }
   <a id="island-map-link" class="btn btn--quiet" [routerLink]="'zones' | path">
     <lm-icon name="zones" />
     {{ 'islandNow.map' | t }}

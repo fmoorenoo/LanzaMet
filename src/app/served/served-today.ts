@@ -2,14 +2,15 @@ import { Lang, msg, Msg, Param } from '../core/i18n/i18n.model';
 import { pagePath, zonePath } from '../core/i18n/localized-paths';
 import { translate } from '../core/i18n/translate';
 import { islandSummary, zoneWords } from '../core/insights/island.insight';
-import { dayStart, hoursOfDay, zoneAt } from '../core/insights/moment.insight';
+import { dateFromKey, dayStart, hoursOfDay, zoneAt } from '../core/insights/moment.insight';
 import { buildRecommendations } from '../core/insights/recommendations.insight';
 import { describeWaves } from '../core/insights/sea.insight';
 import { skyPhrase } from '../core/insights/sky.insight';
 import { extremesBetween } from '../core/insights/tide.insight';
+import { readTomorrow } from '../core/insights/tomorrow.insight';
 import { dayPhrase } from '../core/insights/week.insight';
 import { fromDirection, readWind, windExtremes } from '../core/insights/wind.insight';
-import { TideForecast, TideKind, ZoneConditions } from '../core/models';
+import { IsoDate, TideForecast, TideKind, ZoneConditions } from '../core/models';
 import { addHours, atIslandHour, islandDateKey } from '../core/utils/time';
 
 /*
@@ -29,6 +30,8 @@ export interface ServedZone extends ZoneConditions {
 }
 
 export interface ServedToday {
+  /** The island day they speak of: another day they are not to be served. */
+  readonly day: IsoDate;
   readonly texts: Readonly<Record<string, string>>;
   readonly descriptions: Readonly<Record<string, string>>;
 }
@@ -66,9 +69,10 @@ export function servedToday(zones: readonly ServedZone[], now: Date, lang: Lang)
   const t = (text: Msg | null) => (text ? translate(text, lang).replace(/\s+/g, ' ').trim() : '');
   const texts: Record<string, string> = {};
   const descriptions: Record<string, string> = {};
-  if (zones.length === 0) return { texts, descriptions };
+  const day = islandDateKey(now);
+  if (zones.length === 0) return { day, texts, descriptions };
 
-  const date: Param = { date: islandDateKey(now) };
+  const date: Param = { date: day };
   const summary = islandSummary(zones);
   texts['island'] = t(summary);
   texts['wind'] = t(windExtremes(zones));
@@ -170,6 +174,21 @@ export function servedToday(zones: readonly ServedZone[], now: Date, lang: Lang)
     );
   }
 
+  const tomorrow = readTomorrow(zones, zones[0].location, now);
+  if (tomorrow) {
+    const { words } = tomorrow;
+    for (const [slot, text] of Object.entries(words)) texts[`tomorrow.${slot}`] = t(text);
+    descriptions[pagePath('tomorrow', lang)] = t(
+      msg('served.description.tomorrow', {
+        weekday: { weekday: dateFromKey(tomorrow.day), style: 'long' },
+        date: { date: tomorrow.day },
+        lead: words['lead'] ?? '',
+        wind: round(Math.max(...tomorrow.zones.map((z) => z.maxWindKmh))),
+        summary: words['summary'] ?? '',
+      }),
+    );
+  }
+
   const plans = buildRecommendations(zones, now).slice(0, 3);
   if (plans.length > 0) {
     descriptions[pagePath('plans', lang)] = t(
@@ -181,5 +200,5 @@ export function servedToday(zones: readonly ServedZone[], now: Date, lang: Lang)
     );
   }
 
-  return { texts, descriptions };
+  return { day, texts, descriptions };
 }

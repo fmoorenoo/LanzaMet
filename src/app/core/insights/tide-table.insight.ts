@@ -179,10 +179,28 @@ function times(list: readonly TideExtreme[]): Msg | null {
 }
 
 /** "Pleamar hacia las 04:20 y 16:55; bajamar hacia las 10:45 y 22:55." */
-export function tidesOfDay(day: TideTableDay | undefined): Msg | null {
+export function tidesOfDay(day: Pick<TideTableDay, 'highs' | 'lows'> | undefined): Msg | null {
   const high = day && times(day.highs);
   const low = day && times(day.lows);
   return high && low ? msg('served.tides', { high, low }) : null;
+}
+
+/** One day's tides at a place, in words, without working out its month; null for an unknown place. */
+export function dayTides(place: LocationId, day: IsoDate): Msg | null {
+  const constants = TIDE_CONSTANTS[place];
+  if (!constants) return null;
+  const start = dayStart(day);
+  const extremes = harmonicExtremes(
+    constants,
+    start.getTime(),
+    islandDayStart(start, 1).getTime(),
+  ).map((e): TideExtreme => ({
+    kind: e.isHigh ? 'pleamar' : 'bajamar',
+    time: new Date(Math.round(e.at / STEP) * STEP).toISOString(),
+    heightM: e.heightM,
+  }));
+  const of = (kind: TideExtreme['kind']) => extremes.filter((e) => e.kind === kind);
+  return tidesOfDay({ highs: of('pleamar'), lows: of('bajamar') });
 }
 
 /** The line under the title: today's tides, with their date. */

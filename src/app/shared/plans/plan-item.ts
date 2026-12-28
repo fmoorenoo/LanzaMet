@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { ZoneNavigation } from '../../core/state/zone-navigation';
 import { IsoDate, PlanKind, Recommendation } from '../../core/models';
 import { ClockStore } from '../../core/state/clock.store';
+import { DayStore } from '../../core/state/day.store';
 import { IslandStore } from '../../core/state/island.store';
 import { LocationsStore } from '../../core/state/locations.store';
 import { msg } from '../../core/i18n/i18n.model';
@@ -45,6 +46,7 @@ export class PlanItem {
   private readonly island = inject(IslandStore);
   private readonly clock = inject(ClockStore);
   private readonly zones = inject(ZoneNavigation);
+  private readonly days = inject(DayStore);
 
   protected readonly kind = computed(() => PLAN_KIND[this.plan().kind]);
 
@@ -66,6 +68,9 @@ export class PlanItem {
   });
 
   protected open(): void {
+    // Its place then opens on the day the plan is for.
+    const day = this.day();
+    if (day) this.days.select(day);
     this.zones.open(this.plan().locationId);
   }
 }

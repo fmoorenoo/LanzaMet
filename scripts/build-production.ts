@@ -191,6 +191,7 @@ for (const [route, alternates] of versions) {
 const ORDER: Record<string, string[]> = {
   es: [
     '/',
+    '/manana',
     '/zonas',
     '/viento',
     '/mar',
@@ -204,6 +205,7 @@ const ORDER: Record<string, string[]> = {
   ],
   en: [
     '/en',
+    '/en/tomorrow',
     '/en/places',
     '/en/wind',
     '/en/sea',

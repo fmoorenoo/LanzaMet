@@ -1,0 +1,196 @@
+<header id="tomorrow-header" class="page-head page-header">
+  <h1 class="t-display">{{ 'seo.heading.tomorrow' | t }}</h1>
+  <p id="tomorrow-date" class="date skeleton" lmServed="tomorrow.date" [live]="text('date')"></p>
+  <p id="tomorrow-lead" class="lead skeleton" lmServed="tomorrow.lead" [live]="text('lead')"></p>
+  <p class="summary t-lead t-muted" lmServed="tomorrow.summary" [live]="text('summary')"></p>
+</header>
+
+<div class="content">
+  @if (warnings().length > 0) {
+    <lm-warning-banner id="tomorrow-warnings" class="wide" [warnings]="warnings()" />
+  }
+
+  @if (island.zones().status === 'error') {
+    <lm-status-message
+      class="wide"
+      tone="error"
+      [title]="'zones.error' | t"
+      [text]="island.zones().error | t"
+      [actionLabel]="'common.retry' | t"
+      (action)="island.retry()"
+    />
+  }
+
+  <section id="tomorrow-change" class="block" aria-labelledby="change-title">
+    <div class="block-head">
+      <h2 id="change-title" class="t-title">{{ 'tomorrow.compare' | t }}</h2>
+      <p class="change" lmServed="tomorrow.change" [live]="text('change')"></p>
+    </div>
+    <dl class="facts">
+      @for (fact of facts; track fact.id) {
+        <div class="fact" [attr.data-fact]="fact.id">
+          <dt><lm-icon [name]="fact.icon" />{{ fact.label | t }}</dt>
+          <dd>
+            <span
+              class="value t-num skeleton"
+              [lmServed]="'tomorrow.' + fact.id"
+              [live]="text(fact.id)"
+            ></span>
+            <span
+              class="before t-num skeleton"
+              [lmServed]="'tomorrow.' + fact.id + '.today'"
+              [live]="text(fact.id + '.today')"
+            ></span>
+          </dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section id="tomorrow-parts" class="block" aria-labelledby="parts-title">
+    <h2 id="parts-title" class="t-title">{{ 'tomorrow.parts' | t }}</h2>
+    <ul class="parts">
+      @for (label of parts; track label; let i = $index) {
+        <li class="part">
+          @if (view()?.parts?.[i]; as part) {
+            <lm-sky-glyph
+              class="glyph"
+              [sky]="part.sky"
+              [isDaylight]="part.isDaylight"
+              [decorative]="true"
+            />
+          } @else {
+            <span class="glyph skeleton" aria-hidden="true"></span>
+          }
+          <div class="part-text">
+            <h3 class="part-name">{{ label | t }}</h3>
+            <p
+              class="part-sky skeleton"
+              [lmServed]="'tomorrow.part' + i + '.sky'"
+              [live]="text('part' + i + '.sky')"
+            ></p>
+            <p
+              class="part-wind skeleton"
+              [lmServed]="'tomorrow.part' + i + '.wind'"
+              [live]="text('part' + i + '.wind')"
+            ></p>
+          </div>
+          <p
+            class="part-temp t-num skeleton"
+            [lmServed]="'tomorrow.part' + i + '.temp'"
+            [live]="text('part' + i + '.temp')"
+          ></p>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section id="tomorrow-places" class="block wide" aria-labelledby="places-title">
+    <div>
+      <h2 id="places-title" class="t-title">{{ 'tomorrow.places' | t }}</h2>
+      <p class="t-small t-muted">{{ 'tomorrow.places.hint' | t }}</p>
+    </div>
+    <ul class="places" [attr.aria-busy]="island.zones().status === 'loading'">
+      @for (row of rows(); track row.id) {
+        <li class="place-item">
+          <a
+            class="place"
+            [routerLink]="row.path"
+            [attr.data-location-id]="row.id"
+            (click)="chooseTomorrow()"
+          >
+            <span class="place-text">
+              <span class="name">{{ row.name }}</span>
+              <!-- Commas for whoever hears or quotes the row: on screen the columns do it. -->
+              <span class="visually-hidden">: </span>
+              <span
+                class="words skeleton"
+                [lmServed]="'tomorrow.' + row.id + '.words'"
+                [live]="text(row.id + '.words')"
+              ></span>
+            </span>
+            @if (row.drawn; as drawn) {
+              <lm-sky-glyph
+                class="glyph"
+                [sky]="drawn.sky"
+                [isDaylight]="true"
+                [decorative]="true"
+              />
+            } @else {
+              <span class="glyph skeleton" aria-hidden="true"></span>
+            }
+            <span class="temps t-num">
+              <span class="visually-hidden">, {{ 'week.max' | t }} </span>
+              <span
+                class="max skeleton"
+                [lmServed]="'tomorrow.' + row.id + '.max'"
+                [live]="text(row.id + '.max')"
+              ></span>
+              <span class="visually-hidden">, {{ 'week.min' | t }} </span>
+              <span
+                class="min skeleton"
+                [lmServed]="'tomorrow.' + row.id + '.min'"
+                [live]="text(row.id + '.min')"
+              ></span>
+            </span>
+            <span class="visually-hidden">, {{ 'tomorrow.windLabel' | t }} </span>
+            <span
+              class="wind t-num"
+              [class.is-waiting]="!row.drawn"
+              [style.--wind-hue]="row.drawn?.windHue"
+              [style.--wind-tint]="row.drawn?.windTint"
+            >
+              @if (row.drawn; as drawn) {
+                <svg
+                  class="wind-arrow"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  [style.rotate]="drawn.windTo"
+                >
+                  <path d="M12 20.5V4M6.5 9.5 12 4l5.5 5.5" />
+                </svg>
+              }
+              <span
+                [lmServed]="'tomorrow.' + row.id + '.wind'"
+                [live]="text(row.id + '.wind')"
+              ></span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section id="tomorrow-plans" class="block" aria-labelledby="plans-title">
+    <h2 id="plans-title" class="t-title">{{ 'today.plans.tomorrow' | t }}</h2>
+    @if (view(); as v) {
+      @for (plan of plans(); track plan.id) {
+        <lm-plan-item [plan]="plan" [day]="v.day" />
+      } @empty {
+        <lm-status-message [title]="'today.noPlan.day' | t" [text]="'today.noPlan.text' | t" />
+      }
+    } @else if (island.zones().status !== 'error') {
+      <span class="skeleton plan-skeleton" aria-hidden="true"></span>
+    }
+  </section>
+
+  <section id="tomorrow-sea" class="block" aria-labelledby="sea-title">
+    <h2 id="sea-title" class="t-title">{{ 'tomorrow.sea' | t }}</h2>
+    <p class="prose skeleton" lmServed="tomorrow.tides" [live]="text('tides')"></p>
+    <p class="prose skeleton" lmServed="tomorrow.sun" [live]="text('sun')"></p>
+    <p class="more">
+      <a id="tomorrow-tides-link" class="btn btn--quiet" [routerLink]="'tides' | path">
+        <lm-icon name="calendar" />
+        {{ 'tides.crumb' | t }}
+      </a>
+      <a id="tomorrow-today-link" class="btn btn--quiet" [routerLink]="'today' | path">
+        <lm-icon name="today" />
+        {{ 'tomorrow.toToday' | t }}
+      </a>
+    </p>
+  </section>
+
+  <footer id="tomorrow-footer" class="page-foot wide">
+    <lm-data-credit kind="weather" [updatedAt]="island.updatedAt()" />
+  </footer>
+</div>

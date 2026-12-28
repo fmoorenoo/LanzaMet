@@ -46,6 +46,17 @@ function pagesIn(lang: Lang): Routes {
       data: { ...seo({ description: 'seo.description.today', image: 'home' }), page: 'today' },
       component: TodayPage,
     },
+    // The whole island tomorrow; each place's own is Hoy with that day chosen.
+    {
+      path: path('tomorrow'),
+      title: title('seo.title.tomorrow'),
+      data: seo({
+        description: 'seo.description.tomorrow',
+        crumb: 'tomorrow.crumb',
+        image: 'home',
+      }),
+      loadComponent: () => import('./features/tomorrow/tomorrow.page').then((m) => m.TomorrowPage),
+    },
     // Each place's weather: Hoy for that place (the same page, kept on screen when
     // only the place changes: see SamePageReuseStrategy). Papagayo only ever had
     // Spanish addresses.

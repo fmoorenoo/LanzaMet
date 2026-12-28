@@ -29,7 +29,7 @@ export function servedTides(zone: LocationId | null, now: Date, lang: Lang): Ser
   const today = islandDateKey(now);
   const month = { month: monthOf(today) };
   const days = tideTable(place.id, month.month);
-  if (!days) return { texts: {}, descriptions: {} };
+  if (!days) return { day: today, texts: {}, descriptions: {} };
   const t = (text: Msg | null | undefined) => (text ? translate(text, lang) : '');
 
   const line = todayLine(days, today);
@@ -60,5 +60,5 @@ export function servedTides(zone: LocationId | null, now: Date, lang: Lang): Ser
     month,
     today: line ?? '',
   });
-  return { texts, descriptions: { [path]: t(description) } };
+  return { day: today, texts, descriptions: { [path]: t(description) } };
 }
