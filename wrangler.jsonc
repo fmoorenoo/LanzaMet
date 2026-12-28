@@ -46,6 +46,12 @@
       "/en/where-to-go"
     ]
   },
+  // The pages' words, written ahead by the runs below so that no visit has to work
+  // them out (server/kept.ts). Only weather texts: nothing about visitors.
+  "kv_namespaces": [{ "binding": "WORDS", "id": "87a9e839668d41dab83c5e149c1ba4ae" }],
+  // Every five minutes the words of one language (each one every ten), and in
+  // between a table of tides that is missing: about 310 of the 1,000 free writes a day.
+  "triggers": { "crons": ["*/5 * * * *", "2-59/5 * * * *"] },
   "vars": {
     // Leave empty to answer only this site (same origin). Set an origin, or "*", only if
     // another site must call the API from a browser.

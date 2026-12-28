@@ -165,6 +165,8 @@ npm run preview    # build de producción + Worker local en http://localhost:878
 
 Es el mismo Worker con el runtime de Cloudflare (`workerd`): web, API, cabeceras, service worker y Cache API. Para que haya observaciones de AEMET, copia `server/.dev.vars` a la raíz como `.dev.vars` (Git lo ignora). `npm run api` también lo lee.
 
+En local las tareas programadas no se ejecutan solas y las páginas salen sin los datos de hoy en el HTML. Para prepararlos, abre `http://localhost:8788/cdn-cgi/handler/scheduled?time=1798448400000` (español) y `…?time=1798448700000` (inglés): el minuto de `time` decide el turno.
+
 - Tras cambiar el código, vuelve a lanzar `npm run preview`. Con la vista previa en marcha, Wrangler no detecta los archivos nuevos con hash de una build posterior y sirve la página en su lugar.
 - Si `npm run preview` dice que el puerto está ocupado, cierra la vista previa anterior: a veces su proceso `workerd` sigue vivo.
 
@@ -182,6 +184,7 @@ Por HTTP y con una IP, el navegador no considera la página segura: funciona tod
 
 ## Consumo y límites (plan gratuito)
 
+- **KV y tareas programadas**: el almacén `lanzamet-palabras` (binding `WORDS`) guarda los textos de hoy de las páginas. Lo escriben dos tareas (*Cron Triggers*, cada 5 min cada una; hay 5 gratis por cuenta), unas 310 de las 1 000 escrituras diarias gratuitas; las lecturas gratuitas son 100 000 al día. Solo contiene textos del tiempo y de mareas. Para ver si las tareas van bien: panel → Workers & Pages → `lanzamet` → Settings → Trigger Events, o `npx wrangler tail lanzamet`.
 - **Worker**: 100 000 peticiones al día. Cuentan las del API, el widget y, desde que llevan los datos de hoy, las páginas con tiempo; nunca los scripts, fuentes o imágenes.
   - Cada visita nueva hace como mucho 6: la página, tiempo, mar y polvo de la copia compartida, avisos y observaciones.
   - Recargar dentro de la caché no hace ninguna, y una pestaña oculta no pide nada.
@@ -204,6 +207,7 @@ Por HTTP y con una IP, el navegador no considera la página segura: funciona tod
 | «Ayúdanos» dice que el envío aún no está activado | La build se hizo sin `WEB3FORMS_ACCESS_KEY`. Revisa `.env` (o las variables de build) y despliega otra vez |
 | «Ayúdanos» dice «No se ha enviado» | Web3Forms no lo confirmó: clave mal copiada, límite mensual o su filtro antispam. Mira la respuesta en DevTools → Network → `submit` |
 | Observaciones «Pendiente de credenciales de AEMET» | Falta el secreto: `npx wrangler secret put AEMET_API_KEY` |
+| El HTML de las páginas sale sin los datos de hoy (la app sí los muestra) | La tarea programada lleva una hora sin escribir. Míralo en Trigger Events o con `npx wrangler tail lanzamet`; publicar de nuevo vuelve a registrar las tareas |
 | Sigo viendo la versión anterior | Recarga una vez; en una app instalada, ciérrala y ábrela. Si persiste, comprueba en DevTools → Network que `index.html` y `ngsw.json` llegan con `Cache-Control: no-cache` |
 | La consola avisa de Content-Security-Policy | Algo nuevo carga desde otro dominio o con un script en línea. Añade ese dominio a `connect-src` en `public/_headers`, o pásalo a un archivo |
 | `npm run deploy` falla con «Falta WEB3FORMS_ACCESS_KEY» | Es a propósito: crea el `.env` del paso 2 |

@@ -225,7 +225,7 @@ La «Prueba de URL publicada» de Search Console en `/`, `/mar` y `/zonas` mostr
 |---|---|---|
 | B-28 | Alemán parcial (`/de/`, `/de/klima/{monat}`, `/de/meer`, `/de/calima`) | Solo con datos de Search Console de EN y traducción revisada |
 | B-29 ✅ (28-12-2026, publicada) | Frase del dato del día inyectada en el borde (HTMLRewriter) | `server/pages.ts`. CPU en producción: 1–3 ms, y 17–51 ms la petición que prepara los datos; vigilar `exceededCpu` |
-| B-36 ✅ (28-12-2026, sin publicar) | Tablas de mareas del mes: `/mareas` y `/mareas/{zona}`, en los dos idiomas | Cálculo armónico propio; detalle en `docs/DOCUMENTACION.md` (Tablas de mareas del mes) |
+| B-36 ✅ (28-12-2026, publicadas) | Tablas de mareas del mes: `/mareas` y `/mareas/{zona}`, en los dos idiomas | Cálculo armónico propio; detalle en `docs/DOCUMENTACION.md` (Tablas de mareas del mes) |
 | B-30 | `llms.txt` | Google lo ignora; coste mínimo |
 | B-31 | Previsión a 14-16 días | Open-Meteo lo permite; decisión de producto y de honestidad (incertidumbre) |
 | B-32 | Datos abiertos / `Dataset` | Licencias de las fuentes |

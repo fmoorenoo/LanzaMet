@@ -29,7 +29,7 @@ import {
 import api, { type Env, sharedOpenMeteo } from './api.ts';
 import { remember } from './edge-cache.ts';
 import { OPEN_METEO_SERVICES } from './open-meteo.ts';
-import { type Context, type IslandAnswers, servePage } from './pages.ts';
+import { type Context, type IslandAnswers, keepWords, servePage } from './pages.ts';
 
 const MINUTE = 60_000;
 /** A card is drawn again at most this often, whoever embeds it; the data under it is cached apart. */
@@ -131,7 +131,7 @@ export default {
     const { pathname } = new URL(request.url);
     if (isWidget(pathname)) return widget(request);
     if (env.ASSETS && readPath(pathname)) {
-      return servePage(request, env.ASSETS, islandAnswers, context);
+      return servePage(request, env.ASSETS, islandAnswers, context, env.WORDS);
     }
     // /mar/* and /tiempo/* reach the Worker before the files do, so the moves in
     // public/_redirects (retired places) are asked for here. What the site
@@ -141,5 +141,10 @@ export default {
       if (answer.status !== 404) return answer;
     }
     return api.fetch(request, env);
+  },
+
+  /** The runs in wrangler.jsonc → triggers: the pages' words, written ahead of the visits. */
+  async scheduled(run: { readonly scheduledTime: number }, env: Env): Promise<void> {
+    if (env.WORDS) await keepWords(env.WORDS, run.scheduledTime, islandAnswers);
   },
 };

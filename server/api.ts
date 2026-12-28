@@ -10,6 +10,7 @@ import {
   warningsFromArchive,
 } from './aemet.ts';
 import { NoFallback, remember } from './edge-cache.ts';
+import type { WordStore } from './kept.ts';
 import { OPEN_METEO_SERVICES, openMeteoUrl, type OpenMeteoService } from './open-meteo.ts';
 
 /*
@@ -35,6 +36,8 @@ export interface Env {
   readonly ALLOWED_ORIGIN?: string;
   /** The site's files (Cloudflare static assets); absent on Node and Deno. */
   readonly ASSETS?: { fetch(request: Request | URL | string): Promise<Response> };
+  /** The pages' words, written ahead by the scheduled runs (Workers KV); absent on Node. */
+  readonly WORDS?: WordStore;
 }
 
 /** The app's empty shell, prerendered by the build as index.csr.html and served at /index.csr. */

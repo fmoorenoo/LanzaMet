@@ -23,14 +23,15 @@ import {
   toWeatherForecast,
 } from '../src/app/core/data/http/open-meteo.mappers';
 import { samePoint } from '../src/app/core/data/http/open-meteo.queries';
-import type { Lang } from '../src/app/core/i18n/i18n.model';
+import { LANGS, type Lang } from '../src/app/core/i18n/i18n.model';
 import { langOfPath, readPath } from '../src/app/core/i18n/localized-paths';
 import { servedTides } from '../src/app/served/served-tides';
 import { servedToday, type ServedToday, type ServedZone } from '../src/app/served/served-today';
-import type { GeoPoint } from '../src/app/core/models';
+import type { GeoPoint, LocationId } from '../src/app/core/models';
 import { islandDateKey } from '../src/app/core/utils/time';
 import type { Env } from './api.ts';
 import { remember, rememberAhead } from './edge-cache.ts';
+import { keptText, TIDES_LIFE_S, turnAt, WORDS_LIFE_S, type WordStore } from './kept.ts';
 
 /*
  * The part of Cloudflare's HTMLRewriter used here (developers.cloudflare.com/workers/runtime-apis/html-rewriter),
@@ -119,21 +120,34 @@ export function servedZones(answers: IslandAnswers, now: Date): ServedZone[] {
   });
 }
 
-/** Today's words in a language: the shared copy, or null when they can't be had in time. */
+const wordsKey = (lang: Lang) => `served|${lang}`;
+
+/** Today's words in a language, worked out now. */
+async function writeWords(lang: Lang, load: () => Promise<IslandAnswers>): Promise<string> {
+  const now = new Date();
+  return JSON.stringify(servedToday(servedZones(await load(), now), now, lang));
+}
+
+/**
+ * Today's words in a language, or null when they can't be had in time. With a
+ * store, a visit only reads: it never does the runs' work, so it can't fail
+ * for it. Without one (Node), the visit writes the shared copy itself.
+ */
 async function wordsFor(
   lang: Lang,
   load: () => Promise<IslandAnswers>,
   context: Context,
+  store: WordStore | undefined,
 ): Promise<ServedToday | null> {
-  const words = rememberAhead(
-    `served|${lang}`,
-    WORDS,
-    async () => {
-      const now = new Date();
-      return JSON.stringify(servedToday(servedZones(await load(), now), now, lang));
-    },
-    (work) => context.waitUntil(work),
-  ).then(({ text }) => JSON.parse(text) as ServedToday);
+  const text = store
+    ? keptText(store, wordsKey(lang))
+    : rememberAhead(
+        wordsKey(lang),
+        WORDS,
+        () => writeWords(lang, load),
+        (work) => context.waitUntil(work),
+      ).then((copy) => copy.text);
+  const words = text.then((found) => (found === null ? null : (JSON.parse(found) as ServedToday)));
   // A page that gives up waiting still lets the work end, for the next one.
   context.waitUntil(words.catch(() => undefined));
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -153,16 +167,24 @@ async function wordsFor(
 /** A day's tides don't change: each table is worked out once a day, wherever it is asked for. */
 const TIDES = { ttlMs: 24 * 60 * MINUTE, staleMs: 0 };
 
+const tidesKey = (day: Date, zone: LocationId | null, lang: Lang) =>
+  `tides|${islandDateKey(day)}|${zone ?? ''}|${lang}`;
+
 /** The words of a page of tides, or null for any other page. */
-function tidesFor(path: string): Promise<ServedToday | null> | null {
+function tidesFor(path: string, store: WordStore | undefined): Promise<ServedToday | null> | null {
   const address = readPath(path);
   if (!address) return null;
   const isTides = 'view' in address ? address.view === 'tides' : address.page === 'tides';
   if (!isTides) return null;
   const zone = 'view' in address ? address.zone : null;
   const now = new Date();
-  return remember(`tides|${islandDateKey(now)}|${zone ?? ''}|${address.lang}`, TIDES, async () =>
-    JSON.stringify(servedTides(zone, now, address.lang)),
+  const key = tidesKey(now, zone, address.lang);
+  return remember(
+    key,
+    TIDES,
+    async () =>
+      (store ? await keptText(store, key) : null) ??
+      JSON.stringify(servedTides(zone, now, address.lang)),
   ).then(
     ({ text }) => JSON.parse(text) as ServedToday,
     (error: unknown) => {
@@ -170,6 +192,34 @@ function tidesFor(path: string): Promise<ServedToday | null> | null {
       return null;
     },
   );
+}
+
+/** Every page of tides: the island's and each place's, in each language. */
+const TIDE_PAGES = LANGS.flatMap((lang) =>
+  [null, ...LOCATIONS.map((l) => l.id)].map((zone) => ({ zone, lang })),
+);
+
+/** A scheduled run: one turn's words into the store. A failure is left to show in Cloudflare's log. */
+export async function keepWords(
+  store: WordStore,
+  at: number,
+  load: () => Promise<IslandAnswers>,
+): Promise<void> {
+  const turn = turnAt(at);
+  if (turn.kind === 'words') {
+    const text = await writeWords(turn.lang, load);
+    await store.put(wordsKey(turn.lang), text, { expirationTtl: WORDS_LIFE_S });
+    return;
+  }
+  const { zone, lang } = TIDE_PAGES[turn.nth % TIDE_PAGES.length];
+  // Today's only if it is missing; then tomorrow's, ready before midnight.
+  for (const day of [new Date(at), new Date(at + 24 * 60 * MINUTE)]) {
+    const key = tidesKey(day, zone, lang);
+    if ((await store.get(key, { type: 'text' })) !== null) continue;
+    const text = JSON.stringify(servedTides(zone, day, lang));
+    await store.put(key, text, { expirationTtl: TIDES_LIFE_S });
+    return;
+  }
 }
 
 /** Text for a <script type="application/json">: "<" can't close it. */
@@ -218,6 +268,7 @@ export async function servePage(
   assets: NonNullable<Env['ASSETS']>,
   load: () => Promise<IslandAnswers>,
   context: Context,
+  store?: WordStore,
 ): Promise<Response> {
   const url = new URL(request.url);
   // A HEAD has no body to write in.
@@ -230,7 +281,7 @@ export async function servePage(
   const [page, today] = await Promise.all([
     assets.fetch(new Request(request, { headers })),
     // The month of tides comes from the calendar alone; the rest, from the forecast.
-    tidesFor(url.pathname) ?? wordsFor(langOfPath(url.pathname), load, context),
+    tidesFor(url.pathname, store) ?? wordsFor(langOfPath(url.pathname), load, context, store),
   ]);
   const isPage = page.status === 200 && /^text\/html/.test(page.headers.get('content-type') ?? '');
   return isPage && today ? withToday(page, url.pathname, today) : page;
