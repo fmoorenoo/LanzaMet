@@ -18,6 +18,26 @@ export function zoneHeadline(zone: ZoneConditions): Msg {
   });
 }
 
+/**
+ * What a row of the island says beside its sky, its temperature and its wind:
+ * the waves, and then the gusts when they are news, or the state of the sea.
+ * "Olas 1,0 m · rachas 46", "Olas 2,5 m · mar bravo".
+ */
+export function zoneWords(zone: ZoneConditions): Msg {
+  const now = zone.weather.current;
+  if (!zone.sea) return zoneHeadline(zone);
+  const waves = msg('islandNow.waves', {
+    height: { decimal: zone.sea.current.waveHeightM, digits: 1 },
+  });
+  const more =
+    now.sky === 'lluvia' || now.sky === 'calima'
+      ? skyPhrase(now.sky, now.isDaylight)
+      : readWind(now.wind).gusty
+        ? msg('islandNow.gusts', { gust: Math.round(now.wind.gustKmh) })
+        : msg(`islandNow.sea.${readSea(zone.sea.current).level}`);
+  return msg('islandNow.words', { waves, more });
+}
+
 const NORTHERN: readonly IslandArea[] = ['norte', 'oeste'];
 
 /** Coasts open to the Atlantic swell: the island's two seas split here, not by area. */

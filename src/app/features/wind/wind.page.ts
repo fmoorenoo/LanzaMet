@@ -6,6 +6,7 @@ import {
   fromDirection,
   readWind,
   WIND_LEVEL_MAX,
+  windExtremes,
   windHue,
   windShare,
   windTint,
@@ -14,6 +15,8 @@ import { Msg, msg } from '../../core/i18n/i18n.model';
 import { I18n } from '../../core/i18n/i18n.store';
 import { zonePath } from '../../core/i18n/localized-paths';
 import { TranslatePipe } from '../../core/i18n/t.pipe';
+import { Served } from '../../core/served/served';
+import { ServedStore } from '../../core/served/served.store';
 import { ForecastStore } from '../../core/state/forecast.store';
 import { IslandStore } from '../../core/state/island.store';
 import { LocationsStore } from '../../core/state/locations.store';
@@ -74,6 +77,7 @@ const LEGEND = WIND_LEVEL_MAX.map((max, level) => {
     StatusMessage,
     DataCredit,
     HourTimeline,
+    Served,
     TranslatePipe,
   ],
   templateUrl: './wind.page.html',
@@ -86,6 +90,7 @@ export class WindPage {
   protected readonly locations = inject(LocationsStore);
   private readonly i18n = inject(I18n);
 
+  protected readonly served = inject(ServedStore);
   protected readonly isDemo = inject(DATA_MODE) === 'demo';
   protected readonly place = this.locations.selected;
   protected readonly legend = LEGEND;
@@ -116,19 +121,7 @@ export class WindPage {
   });
 
   /** "Right now it blows least in … and most in …", once there's an island to compare. */
-  protected readonly summary = computed(() => {
-    const rows = this.calmest();
-    if (rows.length < 2) return null;
-    const calm = rows[0];
-    const windy = rows[rows.length - 1];
-    if (calm.speed === windy.speed) return null;
-    return msg('windPage.now', {
-      calm: calm.name,
-      calmKmh: calm.speed,
-      windy: windy.name,
-      windyKmh: windy.speed,
-    });
-  });
+  protected readonly summary = computed(() => windExtremes(this.island.zones().data ?? []));
 
   /** The chosen place's next hours, as in Hoy. */
   protected readonly hours = computed(

@@ -150,6 +150,8 @@
       </div>
     } @else {
       <div class="loading hero-loading" [attr.aria-label]="'today.loading' | t">
+        <!-- The place now in one line, when the page was served with it (lmServed). -->
+        <p class="served-now" [lmServed]="(current()?.id ?? '') + '.now'"></p>
         <span class="skeleton bone temp-bone"></span>
         <span class="skeleton bone wind-bone"></span>
         <span class="skeleton bone verdict-bone"></span>

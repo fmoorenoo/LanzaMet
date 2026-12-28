@@ -13,6 +13,7 @@ import { msg, Msg } from '../../../core/i18n/i18n.model';
 import { TranslatePipe } from '../../../core/i18n/t.pipe';
 import { Verdict } from '../../../core/insights/verdict.insight';
 import { LocationId, Wind } from '../../../core/models';
+import { Served } from '../../../core/served/served';
 import { ClockStore } from '../../../core/state/clock.store';
 import { LIVE_DATA } from '../../../core/state/live-data';
 import { ZoneNavigation } from '../../../core/state/zone-navigation';
@@ -68,7 +69,17 @@ const SWIPE_SLOPE = 1.4;
  */
 @Component({
   selector: 'lm-today-hero',
-  imports: [Scene, Icon, StatusMessage, Tooltip, ShareWeather, WindGauge, DayButton, TranslatePipe],
+  imports: [
+    Scene,
+    Icon,
+    StatusMessage,
+    Tooltip,
+    ShareWeather,
+    WindGauge,
+    DayButton,
+    Served,
+    TranslatePipe,
+  ],
   templateUrl: './today-hero.html',
   styleUrl: './today-hero.scss',
   host: {

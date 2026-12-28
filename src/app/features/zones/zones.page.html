@@ -3,11 +3,11 @@
   <lm-day-button class="day-chip" variant="chip" buttonId="zones-day-button" />
   <h1 class="t-display">{{ 'zones.title' | t }}</h1>
   <!-- Always laid out, so the map never moves when the line arrives. -->
-  <p id="island-summary" class="t-lead t-muted lead island-summary">
-    @if (summary(); as summary) {
-      {{ summary | t }}
-    }
-  </p>
+  @if (summary(); as summary) {
+    <p id="island-summary" class="t-lead t-muted lead island-summary">{{ summary | t }}</p>
+  } @else {
+    <p id="island-summary" class="t-lead t-muted lead island-summary" lmServed="island"></p>
+  }
 </header>
 
 @switch (island.zones().status) {

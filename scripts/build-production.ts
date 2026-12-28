@@ -74,6 +74,7 @@ for (const file of [
   'manifest.webmanifest',
   '_headers',
   'install-prompt.js',
+  'saved-zone.js',
   'robots.txt',
   '_redirects',
 ]) {

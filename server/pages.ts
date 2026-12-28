@@ -1,0 +1,211 @@
+/*
+ * The site's pages with today's data in their HTML. The build prerenders each
+ * page without weather (it would be old by the time someone read it) and marks
+ * the places it belongs in with `data-served`. For the addresses listed in
+ * wrangler.jsonc (run_worker_first) the Worker takes the page's file, writes
+ * today's words into those places and into its description, and leaves them in
+ * a data block for the app to keep on screen while it starts
+ * (src/app/core/served). Search engines and link readers then find the day in
+ * the page itself, without running the app.
+ *
+ * The page never depends on the data: if they can't be had in time, the file
+ * goes out as it was built.
+ */
+import { LOCATIONS } from '../src/app/core/data/locations';
+import type {
+  AirQualityDto,
+  ForecastDto,
+  MarineDto,
+} from '../src/app/core/data/http/open-meteo.dto';
+import {
+  toSeaForecast,
+  toTideForecast,
+  toWeatherForecast,
+} from '../src/app/core/data/http/open-meteo.mappers';
+import { samePoint } from '../src/app/core/data/http/open-meteo.queries';
+import type { Lang } from '../src/app/core/i18n/i18n.model';
+import { langOfPath } from '../src/app/core/i18n/localized-paths';
+import { servedToday, type ServedToday, type ServedZone } from '../src/app/served/served-today';
+import type { GeoPoint } from '../src/app/core/models';
+import type { Env } from './api.ts';
+import { rememberAhead } from './edge-cache.ts';
+
+/*
+ * The part of Cloudflare's HTMLRewriter used here (developers.cloudflare.com/workers/runtime-apis/html-rewriter),
+ * a streaming parser: the page is changed as it goes by, never held whole.
+ */
+interface RewrittenElement {
+  getAttribute(name: string): string | null;
+  setAttribute(name: string, value: string): void;
+  /** As text: whatever it holds is escaped. */
+  setInnerContent(text: string): void;
+  onEndTag(handler: (end: { before(html: string, options: { html: true }): void }) => void): void;
+}
+declare const HTMLRewriter: new () => {
+  on(
+    selector: string,
+    handler: { element(element: RewrittenElement): void },
+  ): InstanceType<typeof HTMLRewriter>;
+  transform(response: Response): Response;
+};
+
+const MINUTE = 60_000;
+/** The day's words are written again at most this often; the data under them is cached apart. */
+const WORDS = { ttlMs: 10 * MINUTE, staleMs: 50 * MINUTE };
+/** How long a page waits for its words when nobody has asked for them in the last hour. */
+const PATIENCE_MS = 1_200;
+/** Same name as in src/app/core/served/served.store.ts, which reads it. */
+const SERVED_ID = 'served-today';
+
+/** What the runtime lends a request: work that may outlive its answer. */
+export interface Context {
+  waitUntil(work: Promise<unknown>): void;
+}
+
+export interface IslandAnswers {
+  readonly forecasts: readonly ForecastDto[];
+  readonly dust: readonly AirQualityDto[] | null;
+  readonly marine: readonly MarineDto[] | null;
+  readonly seaPoints: readonly GeoPoint[];
+}
+
+/**
+ * The answer's hours up to two days from now. The words speak of today, and
+ * reading the other five for nine places would spend the Worker's CPU time
+ * (10 ms a request on the free plan) on hours nobody uses.
+ */
+function nearHours<T extends { readonly hourly: { readonly time: readonly number[] } }>(
+  dto: T,
+  now: Date,
+): T {
+  const limit = now.getTime() / 1000 + 48 * 3600;
+  const found = dto.hourly.time.findIndex((t) => t > limit);
+  const count = found < 0 ? dto.hourly.time.length : found;
+  const hourly = Object.fromEntries(
+    Object.entries(dto.hourly).map(([name, values]) => [
+      name,
+      (values as readonly unknown[]).slice(0, count),
+    ]),
+  );
+  return { ...dto, hourly };
+}
+
+/** Every place, read with the web's own mappers. */
+export function servedZones(answers: IslandAnswers, now: Date): ServedZone[] {
+  return LOCATIONS.flatMap((location, index) => {
+    const forecast = answers.forecasts[index];
+    if (!forecast) return [];
+    const point = location.coverage.sea;
+    const seaIndex = point ? answers.seaPoints.findIndex((p) => samePoint(p, point)) : -1;
+    const sea = answers.marine?.[seaIndex];
+    const marine = sea ? nearHours(sea, now) : null;
+    const dust = answers.dust?.[index];
+    return [
+      {
+        location,
+        weather: toWeatherForecast(
+          location.id,
+          nearHours(forecast, now),
+          dust ? nearHours(dust, now) : null,
+          now,
+          now,
+        ),
+        sea: marine ? toSeaForecast(location.id, marine, now, now) : null,
+        tides: marine ? toTideForecast(location.id, marine) : null,
+      },
+    ];
+  });
+}
+
+/** Today's words in a language: the shared copy, or null when they can't be had in time. */
+async function wordsFor(
+  lang: Lang,
+  load: () => Promise<IslandAnswers>,
+  context: Context,
+): Promise<ServedToday | null> {
+  const words = rememberAhead(
+    `served|${lang}`,
+    WORDS,
+    async () => {
+      const now = new Date();
+      return JSON.stringify(servedToday(servedZones(await load(), now), now, lang));
+    },
+    (work) => context.waitUntil(work),
+  ).then(({ text }) => JSON.parse(text) as ServedToday);
+  // A page that gives up waiting still lets the work end, for the next one.
+  context.waitUntil(words.catch(() => undefined));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), PATIENCE_MS);
+  });
+  try {
+    return await Promise.race([words, late]);
+  } catch (error) {
+    console.error('[pages]', lang, error);
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Text for a <script type="application/json">: "<" can't close it. */
+const dataBlock = (data: object) =>
+  `<script id="${SERVED_ID}" type="application/json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+
+/** Writes the words into the page. Only the texts the page has a place for travel with it. */
+export function withToday(page: Response, path: string, today: ServedToday): Response {
+  const description = today.descriptions[path] ?? null;
+  const used: Record<string, string> = {};
+  const headers = new Headers(page.headers);
+  // The page now changes with the weather: the file's validators would vouch for an old one.
+  headers.delete('etag');
+  headers.delete('last-modified');
+  headers.delete('content-length');
+  headers.set('cache-control', 'no-cache');
+  return new HTMLRewriter()
+    .on('meta[name="description"]', {
+      element(meta) {
+        if (description) meta.setAttribute('content', description);
+      },
+    })
+    .on('[data-served]', {
+      element(place) {
+        const slot = place.getAttribute('data-served') ?? '';
+        const text = today.texts[slot];
+        if (!text) return;
+        used[slot] = text;
+        place.setInnerContent(text);
+      },
+    })
+    .on('body', {
+      element(body) {
+        body.onEndTag((end) => {
+          end.before(dataBlock({ path, description, texts: used }), { html: true });
+        });
+      },
+    })
+    .transform(new Response(page.body, { status: page.status, headers }));
+}
+
+/** The page at this address with today's data; as it was built when there are none for it. */
+export async function servePage(
+  request: Request,
+  assets: NonNullable<Env['ASSETS']>,
+  load: () => Promise<IslandAnswers>,
+  context: Context,
+): Promise<Response> {
+  const url = new URL(request.url);
+  // A HEAD has no body to write in.
+  if (request.method !== 'GET') return assets.fetch(request);
+
+  // Asked without the browser's validators, so the file comes whole and never as a 304.
+  const headers = new Headers(request.headers);
+  headers.delete('if-none-match');
+  headers.delete('if-modified-since');
+  const [page, today] = await Promise.all([
+    assets.fetch(new Request(request, { headers })),
+    wordsFor(langOfPath(url.pathname), load, context),
+  ]);
+  const isPage = page.status === 200 && /^text\/html/.test(page.headers.get('content-type') ?? '');
+  return isPage && today ? withToday(page, url.pathname, today) : page;
+}

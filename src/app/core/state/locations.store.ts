@@ -60,6 +60,10 @@ export class LocationsStore {
     unique((readStored('favorites', isStringArray) ?? DEFAULT_FAVORITES).map(current)),
   );
 
+  private readonly chosen = signal(readStored('selected', isString) !== null);
+  /** The visitor has chosen a place, now or on another visit; otherwise `selected` is only the default. */
+  readonly hasChosen = this.chosen.asReadonly();
+
   /** Falls back to the first known place if a stored id no longer exists. */
   readonly selected = computed<Location | null>(() => {
     const all = this.all();
@@ -91,6 +95,7 @@ export class LocationsStore {
 
   select(id: LocationId): void {
     this.selectedId.set(id);
+    this.chosen.set(true);
     writeStored('selected', id);
   }
 

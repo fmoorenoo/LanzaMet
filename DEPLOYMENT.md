@@ -8,8 +8,8 @@ Guía para publicar LanzaMet (<https://lanzamet.com>) y sus actualizaciones.
 
 Un solo **Worker de Cloudflare** (`lanzamet`) sirve todo bajo un mismo dominio y con HTTPS:
 
-- **La web**: la build de Angular (`dist/lanzamet/browser`) como *static assets*. Cada página está **prerenderizada** en su propio HTML (`/mar` → `mar/index.html`, con su título, descripción, dirección canónica y texto fijo; los datos los pone el navegador). `/mar/` redirige a `/mar` (`html_handling: "drop-trailing-slash"`). Servir archivos no ejecuta código ni cuenta como petición del Worker: es gratis e ilimitado.
-- **Direcciones que no existen**: no coinciden con ningún archivo, así que llegan al Worker, que responde con la página vacía de la app (`/index.csr`) y estado **404**; la app muestra «Página no encontrada» con `noindex` (`notFoundPage` en `server/api.ts`). Solo esas peticiones cuentan como peticiones del Worker.
+- **La web**: la build de Angular (`dist/lanzamet/browser`) como *static assets*. Cada página está **prerenderizada** en su propio HTML (`/mar` → `mar/index.html`, con su título, descripción, dirección canónica y texto fijo). En las páginas con tiempo, el Worker escribe además los datos de hoy en ese HTML (`server/pages.ts`; la lista está en `run_worker_first`). `/mar/` redirige a `/mar` (`html_handling: "drop-trailing-slash"`). Servir los demás archivos no ejecuta código ni cuenta como petición del Worker: es gratis e ilimitado.
+- **Direcciones que no existen**: no coinciden con ningún archivo, así que llegan al Worker, que responde con la página vacía de la app (`/index.csr`) y estado **404**; la app muestra «Página no encontrada» con `noindex` (`notFoundPage` en `server/api.ts`). También cuentan como peticiones del Worker.
 - **El API propio**, en `/api/*`: `server/api.ts`, el mismo código que `npm run api`. Hace tres cosas:
   - avisos de AEMET (sin clave);
   - observaciones de AEMET (con la clave como secreto);
@@ -182,10 +182,10 @@ Por HTTP y con una IP, el navegador no considera la página segura: funciona tod
 
 ## Consumo y límites (plan gratuito)
 
-- **Worker**: 100 000 peticiones al día. Solo cuentan las del API, nunca los archivos de la web.
-  - Cada visita nueva hace como mucho 5: tiempo, mar y polvo de la copia compartida, avisos y observaciones.
+- **Worker**: 100 000 peticiones al día. Cuentan las del API, el widget y, desde que llevan los datos de hoy, las páginas con tiempo; nunca los scripts, fuentes o imágenes.
+  - Cada visita nueva hace como mucho 6: la página, tiempo, mar y polvo de la copia compartida, avisos y observaciones.
   - Recargar dentro de la caché no hace ninguna, y una pestaña oculta no pide nada.
-  - Si algún día se superara el límite, la web pediría el tiempo directamente a Open-Meteo (la reserva) y solo faltarían los datos de AEMET.
+  - Si algún día se superara el límite, esas páginas responderían con un error 429 hasta la medianoche UTC. Salida inmediata: quitar las páginas de `run_worker_first` y publicar (vuelven a ser archivos), o pasar al plan de pago.
 - **Open-Meteo**: con la copia compartida recibe como mucho unas pocas peticiones por hora y centro de datos de Cloudflare, vengan los visitantes que vengan, en lugar de 3 por visitante. Si el API falla o tarda más de 8 s, cada navegador pregunta directamente a Open-Meteo, como antes.
 - **AEMET**: avisos cada 10 min y estaciones cada 20 min, compartidos. Si AEMET falla, se sirve la última copia de hasta 2 h, marcada como antigua.
 

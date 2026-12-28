@@ -9,6 +9,7 @@ import { Location } from '../models';
 import { zoneArea, zoneOfState } from '../state/zone-navigation';
 import { I18n } from '../i18n/i18n.store';
 import { translate } from '../i18n/translate';
+import { ServedStore } from '../served/served.store';
 import { SHARE_CONFIG } from '../share/share-config';
 import { jsonLd, structuredData } from './structured-data';
 
@@ -71,6 +72,7 @@ export class SeoTags {
   private readonly meta = inject(Meta);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18n);
+  private readonly served = inject(ServedStore);
   private readonly origin = inject(SHARE_CONFIG).publicUrl ?? SITE_ORIGIN;
 
   private readonly page = signal<Page | null>(null);
@@ -102,7 +104,12 @@ export class SeoTags {
     // A place's page says its name (and municipality) in its title and description.
     const params = zone ? { place: zone.name, area: zoneArea(zone) } : undefined;
     const description = translate(msg(data.description ?? 'app.description', params), lang);
-    this.meta.updateTag({ name: 'description', content: description });
+    // The page's address was served with today's description (server/pages.ts): it stays.
+    // Previews and structured data keep the general one, true on any day.
+    this.meta.updateTag({
+      name: 'description',
+      content: this.served.description(url) ?? description,
+    });
 
     const noindex = data.noindex === true;
     if (noindex) {

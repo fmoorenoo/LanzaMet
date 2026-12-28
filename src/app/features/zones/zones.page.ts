@@ -11,6 +11,7 @@ import { drawingSunTimes } from '../../core/insights/sun.insight';
 import { dayVerdict } from '../../core/insights/verdict.insight';
 import { readWind } from '../../core/insights/wind.insight';
 import { LocationId, ZoneConditions } from '../../core/models';
+import { Served } from '../../core/served/served';
 import { DayStore } from '../../core/state/day.store';
 import { IslandStore } from '../../core/state/island.store';
 import { LocationsStore } from '../../core/state/locations.store';
@@ -42,6 +43,7 @@ import { IslandMap, MapMarker } from './island-map/island-map';
     WindGauge,
     WebcamLink,
     DayButton,
+    Served,
     TranslatePipe,
   ],
   templateUrl: './zones.page.html',

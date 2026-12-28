@@ -13,6 +13,6 @@
     "skipLibCheck": true
   },
   "include": ["*.ts"],
-  // It imports the web's own code, which only a bundler resolves: tsconfig.worker.json.
-  "exclude": ["worker.ts"]
+  // They import the web's own code, which only a bundler resolves: tsconfig.worker.json.
+  "exclude": ["worker.ts", "pages.ts"]
 }

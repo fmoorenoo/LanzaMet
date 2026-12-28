@@ -1,0 +1,206 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+// Opening the page: the head and margins of the other pages (Zonas, Viento).
+:host(.is-first) {
+  padding: calc(var(--safe-top) + var(--s-6)) var(--gutter) var(--s-8);
+}
+
+.head {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+.lead {
+  max-width: 38ch;
+  min-height: 2lh;
+  color: var(--c-ink-2);
+  text-wrap: pretty;
+}
+
+// ── The places: one set of columns, so the figures line up down the island ──
+.places {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1.75rem auto auto;
+  column-gap: var(--s-3);
+}
+
+.place-item {
+  display: contents;
+}
+
+.place {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--c-line);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--d-press) var(--ease-out);
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+    border-radius: var(--r-sm);
+  }
+}
+
+.text {
+  min-width: 0;
+  display: grid;
+  gap: 0.0625rem;
+}
+
+.name {
+  font-weight: 640;
+  letter-spacing: -0.01em;
+
+  .is-here & {
+    color: var(--c-accent);
+  }
+}
+
+// One line whatever it says, so every place takes the same room.
+.words {
+  overflow: hidden;
+  font-size: var(--fs-small);
+  color: var(--c-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.glyph {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--c-ink-2);
+}
+
+.temp {
+  min-width: 2.125rem;
+  font-size: 1.1875rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+
+// The wind in the colours of the hours and the week (--wind-hue, --wind-tint).
+.wind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1875rem;
+  // Room for its arrow from the start: the columns stay put when it comes.
+  min-width: 5.25rem;
+  height: 1.625rem;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background-color: oklch(
+    var(--wind-bg-l) calc(var(--wind-bg-c) * var(--wind-tint, 1)) var(--wind-hue)
+  );
+  color: oklch(var(--wind-ink-l) calc(var(--wind-ink-c) * var(--wind-tint, 1)) var(--wind-hue));
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+
+  // The figure is known before its colour: a neutral pill until then.
+  &.is-waiting {
+    background-color: var(--c-surface-sunken);
+    color: var(--c-ink-2);
+  }
+}
+
+.wind-arrow {
+  flex: none;
+  width: 0.8125rem;
+  height: 0.8125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.words.skeleton:empty {
+  width: 9rem;
+  max-width: 100%;
+  height: 1lh;
+}
+
+.temp.skeleton:empty {
+  width: 2.125rem;
+  height: 1lh;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-2);
+  // Its words line up with the list's edge.
+  margin-inline: calc(-1 * var(--s-3));
+
+  lm-icon {
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+  }
+}
+
+// The narrowest phones: the waves and gusts matter more than the sky's drawing.
+@media (max-width: 23rem) {
+  .places {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: var(--s-2);
+  }
+
+  .glyph {
+    display: none;
+  }
+
+  .words {
+    white-space: normal;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .place:hover .name {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+// Wide screens: the island in three columns, read down each one.
+@media (min-width: 64rem) {
+  :host(.is-first) {
+    padding: var(--s-8) var(--s-12) var(--s-4);
+  }
+
+  .lead {
+    max-width: 64ch;
+    min-height: 1lh;
+  }
+
+  .places {
+    grid-template-columns: repeat(3, minmax(0, 1fr) 1.75rem auto auto);
+    grid-template-rows: repeat(3, auto);
+    grid-auto-flow: column;
+  }
+
+  .place {
+    grid-column: span 4;
+    padding-inline: 0 var(--s-5);
+  }
+}

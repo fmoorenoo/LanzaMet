@@ -150,3 +150,10 @@ textarea {
     --c-line-strong: oklch(0.96 0.01 258 / 0.55);
   }
 }
+
+// The prerendered home page opens with the island. For a visitor with a place
+// of their own (public/saved-zone.js says so before the first paint) the place
+// is on top from the start: the island waits for the app, which draws it below.
+html[data-saved-zone] .today-page.is-island-first > .island-now {
+  display: none;
+}

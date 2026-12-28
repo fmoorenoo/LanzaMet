@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { DATA_MODE } from '../../core/data/http/data-config';
 import { TranslatePipe } from '../../core/i18n/t.pipe';
+import { Served } from '../../core/served/served';
 import { IslandStore } from '../../core/state/island.store';
 import { DataCredit } from '../../shared/ui/data-credit/data-credit';
 import { StatusMessage } from '../../shared/ui/status-message/status-message';
@@ -18,7 +19,7 @@ import { ZonesNow } from './zones-now/zones-now';
 @Component({
   selector: 'lm-plans-page',
   host: { id: 'plans-page', class: 'page plans-page' },
-  imports: [PlanCard, ZonesNow, WindGuide, StatusMessage, DataCredit, TranslatePipe],
+  imports: [PlanCard, ZonesNow, WindGuide, StatusMessage, DataCredit, Served, TranslatePipe],
   template: `
     <header id="plans-header" class="page-head page-header">
       <!-- Reads "¿Dónde ir hoy en Lanzarote?"; the place is only for screen readers and search engines. -->
@@ -28,11 +29,11 @@ import { ZonesNow } from './zones-now/zones-now';
         >?
       </h1>
       <!-- Always laid out, so the plans never move when the line arrives. -->
-      <p id="island-summary" class="summary t-lead">
-        @if (island.summary(); as summary) {
-          {{ summary | t }}
-        }
-      </p>
+      @if (island.summary(); as summary) {
+        <p id="island-summary" class="summary t-lead">{{ summary | t }}</p>
+      } @else {
+        <p id="island-summary" class="summary t-lead" lmServed="island"></p>
+      }
       <p class="lead t-small t-muted">
         {{ (isDemo ? 'plans.leadDemo' : 'plans.lead') | t }}
       </p>

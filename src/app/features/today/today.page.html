@@ -3,7 +3,11 @@
 
 <!-- The page's subject, for search engines and screen readers. The verdict
      below changes with the hour; this stays, and the screen doesn't change. -->
-<h1 id="today-title" class="visually-hidden">{{ heading() | t }}</h1>
+@if (!islandFirst()) {
+  <h1 id="today-title" class="visually-hidden">{{ heading() | t }}</h1>
+} @else {
+  <lm-island-now [first]="true" />
+}
 
 <lm-today-hero
   [view]="heroView()"
@@ -65,6 +69,11 @@
         </div>
       }
     </div>
+  }
+
+  <!-- After the place and its hours, how the rest of the island is. -->
+  @if (isHome() && !islandFirst()) {
+    <lm-island-now class="block today-section" />
   }
 
   <section id="plan-suggestions" class="block today-section" aria-labelledby="plans-title">

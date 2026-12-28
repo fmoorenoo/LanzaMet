@@ -84,6 +84,26 @@ function keep(key: string, entry: Entry): void {
   if (memory.size > MEMORY_LIMIT) memory.delete(memory.keys().next().value as string);
 }
 
+/**
+ * Like `remember`, but nobody waits for a refresh while a copy is still
+ * usable: an old one is handed over at once and renewed behind the answer
+ * (`background` keeps the Worker alive for it).
+ */
+export async function rememberAhead(
+  key: string,
+  freshness: Freshness,
+  load: () => Promise<string>,
+  background: (work: Promise<unknown>) => void,
+): Promise<Remembered> {
+  const known = memory.get(key) ?? (await readEdge(key));
+  const age = known ? Date.now() - known.storedAt : Infinity;
+  if (!known || age >= freshness.ttlMs + freshness.staleMs) return remember(key, freshness, load);
+  keep(key, known);
+  if (age < freshness.ttlMs) return { ...known, stale: false };
+  background(remember(key, freshness, load).catch(() => undefined));
+  return { ...known, stale: true };
+}
+
 export async function remember(
   key: string,
   freshness: Freshness,

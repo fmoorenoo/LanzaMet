@@ -1,0 +1,93 @@
+<header class="head">
+  @if (!days.isToday()) {
+    <lm-day-button class="day" variant="chip" buttonId="island-day-button" />
+  }
+  @if (first()) {
+    <h1 id="island-now-title" class="t-display">{{ 'seo.heading.today' | t }}</h1>
+  } @else {
+    <h2 id="island-now-title" class="t-title">{{ 'islandNow.title' | t }}</h2>
+  }
+  <!-- Always laid out, so the places never move when the line arrives. -->
+  @if (summary(); as summary) {
+    <p id="island-now-summary" class="lead t-lead">{{ summary | t }}</p>
+  } @else {
+    <p id="island-now-summary" class="lead t-lead" lmServed="island"></p>
+  }
+</header>
+
+@if (island.zones().status === 'error') {
+  <lm-status-message
+    tone="error"
+    [title]="'zones.error' | t"
+    [text]="island.zones().error | t"
+    [actionLabel]="'common.retry' | t"
+    (action)="island.retry()"
+  />
+}
+
+<ul class="places" [attr.aria-busy]="island.zones().status === 'loading'">
+  @for (row of rows(); track row.id) {
+    <li class="place-item">
+      <a
+        class="place island-place"
+        [class.is-here]="row.isHere"
+        [routerLink]="row.path"
+        [attr.data-location-id]="row.id"
+      >
+        <span class="text">
+          <span class="name">{{ row.name }}</span>
+          <!-- Commas for whoever hears or quotes the row: on screen the columns do it. -->
+          <span class="visually-hidden">: </span>
+          @if (row.now; as now) {
+            <span class="words">{{ now.words | t }}</span>
+          } @else {
+            <span class="words skeleton" [lmServed]="row.id + '.words'"></span>
+          }
+        </span>
+        @if (row.now; as now) {
+          <span class="visually-hidden">, </span>
+          <lm-sky-glyph
+            class="glyph"
+            [sky]="now.sky"
+            [isDaylight]="now.isDaylight"
+            [decorative]="true"
+          />
+          <span class="temp t-num">{{ now.temperature }}°</span>
+          <span class="visually-hidden">, {{ 'islandNow.windLabel' | t }} </span>
+          <span
+            class="wind t-num"
+            [style.--wind-hue]="now.windHue"
+            [style.--wind-tint]="now.windTint"
+          >
+            <svg
+              class="wind-arrow"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              [style.rotate]="now.windTo"
+            >
+              <path d="M12 20.5V4M6.5 9.5 12 4l5.5 5.5" />
+            </svg>
+            {{ now.wind | t }}
+          </span>
+        } @else {
+          <span class="visually-hidden">, </span>
+          <span class="glyph skeleton" aria-hidden="true"></span>
+          <span class="temp t-num skeleton" [lmServed]="row.id + '.temp'"></span>
+          <span class="visually-hidden">, {{ 'islandNow.windLabel' | t }} </span>
+          <span class="wind t-num is-waiting" [lmServed]="row.id + '.wind'"></span>
+        }
+      </a>
+    </li>
+  }
+</ul>
+
+<p class="more">
+  <a id="island-map-link" class="btn btn--quiet" [routerLink]="'zones' | path">
+    <lm-icon name="zones" />
+    {{ 'islandNow.map' | t }}
+  </a>
+  <a id="island-now-wind-link" class="btn btn--quiet" [routerLink]="'wind' | path">
+    <lm-icon name="wind" />
+    {{ 'islandNow.windPage' | t }}
+  </a>
+</p>

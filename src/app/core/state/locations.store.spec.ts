@@ -50,4 +50,16 @@ describe('LocationsStore', () => {
     expect(locations.selected()?.id).toBe('la-santa');
     expect(locations.favorites().map((l) => l.id)).toEqual(['la-santa', 'famara']);
   });
+
+  it('knows a visitor who has chosen a place from one who only sees the default', () => {
+    const fresh = store({});
+    expect(fresh.selected()?.id).toBe('puerto-del-carmen');
+    expect(fresh.hasChosen()).toBe(false);
+    fresh.select('famara');
+    expect(fresh.hasChosen()).toBe(true);
+  });
+
+  it('remembers on the next visit that a place was chosen', () => {
+    expect(store({ selected: 'famara' }).hasChosen()).toBe(true);
+  });
 });

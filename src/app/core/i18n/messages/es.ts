@@ -422,6 +422,37 @@ export const es = {
   // ── The island and each place ────────────────────────────────
   'zone.skyCalm': '{sky} y calma',
   'zone.skyBreeze': '{sky} y brisa',
+  'islandNow.title': 'La isla ahora',
+  'islandNow.words': '{waves} · {more}',
+  'islandNow.waves': 'Olas {height} m',
+  'islandNow.gusts': 'rachas {gust}',
+  'islandNow.sea.0': 'como un plato',
+  'islandNow.sea.1': 'mar en calma',
+  'islandNow.sea.2': 'algo de mar',
+  'islandNow.sea.3': 'mar movido',
+  'islandNow.sea.4': 'mar bravo',
+  'islandNow.wind': '{speed} km/h',
+  'islandNow.windLabel': 'viento de',
+  'islandNow.map': 'Ver el mapa',
+  'islandNow.windPage': 'Dónde sopla menos',
+  // Today's data written into the page's HTML and its description (src/app/served).
+  'served.now': '{temp}°. {sky}. {wind}, {detail}.',
+  'served.tides': 'Pleamar hacia las {high}; bajamar hacia las {low}.',
+  'served.sentence': '{text}.',
+  'served.sea': '{waves} y agua a {water} °C.',
+  'served.list': '{a}; {b}',
+  'served.description.today':
+    'El tiempo en Lanzarote, {date}: entre {min} y {max} °C. {summary} Viento, mar y mareas de las 9 zonas.',
+  'served.description.zones':
+    'Las 9 zonas de Lanzarote en un mapa, {date}: entre {min} y {max} °C. {summary}',
+  'served.description.weatherZone':
+    '{place}, {date}. {phrase}, entre {min} y {max} °C. Viento {from}, con rachas de hasta {gust} km/h. {sea} Hora a hora y 7 días.',
+  'served.description.wind':
+    'Viento en Lanzarote, {date}: hasta {windiestKmh} km/h en {windiest} y {calmestKmh} en {calmest}, con rachas de hasta {gust} km/h. Zona a zona y hora a hora.',
+  'served.description.sea':
+    'Mareas en Lanzarote, {date}. {tides} (Horas de {place}.) Olas de {low} a {high} m según la costa.',
+  'served.description.seaZone': 'Mareas en {place}, {date}. {tides} {sea}',
+  'served.description.plans': 'Dónde ir en Lanzarote, {date}: {plans}. {summary}',
   'island.rain': 'Chubascos repartidos por la isla. Busca los claros.',
   'island.calima': 'Calima en toda la isla: cielo blanquecino y aire seco.',
   'island.calm': 'Calma en toda la isla.',

@@ -61,7 +61,14 @@
 }
 
 .tide-summary .lead-skeleton {
-  height: 3.125rem;
+  width: auto;
+  max-width: 32rem;
+  min-height: 3.125rem;
+  height: auto;
+
+  &:empty {
+    max-width: 14rem;
+  }
 }
 
 .lead-skeleton {

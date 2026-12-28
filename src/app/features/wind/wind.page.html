@@ -1,12 +1,13 @@
 <header id="wind-header" class="page-head page-header">
   <h1 class="t-display">{{ 'windPage.title' | t }}</h1>
-  <p class="t-lead t-muted lead">
-    @if (summary(); as now) {
-      {{ now | t }}
-    } @else {
-      {{ 'windPage.lead' | t }}
-    }
-  </p>
+  @if (summary(); as now) {
+    <p class="t-lead t-muted lead">{{ now | t }}</p>
+  } @else if (served.text('wind')) {
+    <p class="t-lead t-muted lead" lmServed="wind"></p>
+  } @else {
+    <!-- Named without the directive: its own words stay unless the Worker has today's. -->
+    <p class="t-lead t-muted lead" data-served="wind">{{ 'windPage.lead' | t }}</p>
+  }
 </header>
 
 <div class="content">

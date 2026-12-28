@@ -2,6 +2,7 @@
 //  · the Angular build as static assets: each page prerendered as its own HTML
 //    (/mar → mar/index.html); an unknown path reaches the Worker, which answers it
 //    with the app's empty shell and a 404 (notFoundPage in server/api.ts),
+//  · the pages with weather, the same files with today's data written in (server/pages.ts),
 //  · /api/* through server/api.ts (AEMET and the shared Open-Meteo cache),
 //  · and /widget/{zona}, the card other websites embed (server/worker.ts).
 // See DEPLOYMENT.md. Secrets are never written here: `npx wrangler secret put AEMET_API_KEY`.
@@ -19,9 +20,27 @@
     // Pages live at /mar, not /mar/: mar/index.html is served there and /mar/
     // redirects to it, matching each page's canonical address.
     "html_handling": "drop-trailing-slash",
-    // Only the API and the widget run code; every other request is a file (or
-    // index.html), served at no CPU cost.
-    "run_worker_first": ["/api/*", "/widget/*"]
+    // The API, the widget and the pages that say today's weather run code
+    // (server/pages.ts writes it into their HTML). Every other request (scripts,
+    // fonts, images, the fixed pages) is a file, served at no CPU cost.
+    "run_worker_first": [
+      "/api/*",
+      "/widget/*",
+      "/",
+      "/zonas",
+      "/viento",
+      "/mar",
+      "/mar/*",
+      "/tiempo/*",
+      "/donde-ir",
+      "/en",
+      "/en/places",
+      "/en/wind",
+      "/en/sea",
+      "/en/sea/*",
+      "/en/weather/*",
+      "/en/where-to-go"
+    ]
   },
   "vars": {
     // Leave empty to answer only this site (same origin). Set an origin, or "*", only if

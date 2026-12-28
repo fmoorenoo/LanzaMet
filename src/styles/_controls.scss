@@ -321,6 +321,16 @@
   }
 }
 
+// Filled with the data the page was served with (lmServed): plain text, no shimmer.
+.skeleton[data-served]:not(:empty) {
+  border-radius: 0;
+  background-color: transparent;
+
+  &::after {
+    content: none;
+  }
+}
+
 // Content that is being replaced: still readable, clearly not final.
 // The blur bridges the old and new values so the swap reads as one change.
 .pendable {

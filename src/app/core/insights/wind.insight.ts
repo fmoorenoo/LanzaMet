@@ -1,5 +1,5 @@
 import { msg, Msg } from '../i18n/i18n.model';
-import { CardinalDirection, WeatherSnapshot, Wind } from '../models';
+import { CardinalDirection, WeatherSnapshot, Wind, ZoneConditions } from '../models';
 import { clamp } from '../utils/math';
 
 export const DIRECTION_DEGREES: Readonly<Record<CardinalDirection, number>> = {
@@ -189,6 +189,23 @@ export function readWind(wind: Wind): WindReading {
         : msg('wind.detail', { speed: wind.speedKmh }),
     strength: clamp(wind.speedKmh / 50),
   };
+}
+
+/** "Right now it blows least in … and most in …"; null while there is nothing to compare. */
+export function windExtremes(zones: readonly ZoneConditions[]): Msg | null {
+  const speeds = zones
+    .map((z) => ({ name: z.location.name, speed: Math.round(z.weather.current.wind.speedKmh) }))
+    .sort((a, b) => a.speed - b.speed || a.name.localeCompare(b.name));
+  if (speeds.length < 2) return null;
+  const calm = speeds[0];
+  const windy = speeds[speeds.length - 1];
+  if (calm.speed === windy.speed) return null;
+  return msg('windPage.now', {
+    calm: calm.name,
+    calmKmh: calm.speed,
+    windy: windy.name,
+    windyKmh: windy.speed,
+  });
 }
 
 export type Trend = 'sube' | 'baja' | 'estable';

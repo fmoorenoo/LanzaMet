@@ -1,6 +1,7 @@
 /*
  * The Worker's entry on Cloudflare (wrangler.jsonc → main): the API
- * (api.ts) and the card other websites embed, /widget/{zona}.
+ * (api.ts), the site's pages with today's data in them (pages.ts) and the
+ * card other websites embed, /widget/{zona}.
  *
  * The card reuses the web's own code (src/app/widget/widget-card.ts and the
  * rules it calls), which Wrangler bundles with esbuild. That code imports
@@ -17,6 +18,7 @@ import type {
 } from '../src/app/core/data/http/open-meteo.dto';
 import { islandQueries, samePoint } from '../src/app/core/data/http/open-meteo.queries';
 import type { Lang } from '../src/app/core/i18n/i18n.model';
+import { readPath } from '../src/app/core/i18n/localized-paths';
 import {
   WIDGET_THEMES,
   widgetHtml,
@@ -27,6 +29,7 @@ import {
 import api, { type Env, sharedOpenMeteo } from './api.ts';
 import { remember } from './edge-cache.ts';
 import { OPEN_METEO_SERVICES } from './open-meteo.ts';
+import { type Context, type IslandAnswers, servePage } from './pages.ts';
 
 const MINUTE = 60_000;
 /** A card is drawn again at most this often, whoever embeds it; the data under it is cached apart. */
@@ -60,15 +63,22 @@ async function answers<T>(service: string, upstream: string): Promise<readonly T
   }
 }
 
-async function drawCard(id: string, lang: Lang, theme: WidgetTheme): Promise<string> {
-  const index = LOCATIONS.findIndex((l) => l.id === id);
-  const location = LOCATIONS[index];
+/** Open-Meteo's three answers for the island, from the copies the web shares. Throws without a forecast. */
+async function islandAnswers(): Promise<IslandAnswers> {
   const [forecasts, dust, marine] = await Promise.all([
     answers<ForecastDto>('forecast', queries.forecast),
     answers<AirQualityDto>('air-quality', queries.dust),
     answers<MarineDto>('marine', queries.marine),
   ]);
-  const forecast = forecasts?.[index];
+  if (!forecasts) throw new Error('No forecast for the island');
+  return { forecasts, dust, marine, seaPoints: queries.seaPoints };
+}
+
+async function drawCard(id: string, lang: Lang, theme: WidgetTheme): Promise<string> {
+  const index = LOCATIONS.findIndex((l) => l.id === id);
+  const location = LOCATIONS[index];
+  const { forecasts, dust, marine } = await islandAnswers();
+  const forecast = forecasts[index];
   if (!forecast) throw new Error('No forecast for the card');
   const seaPoint = location.coverage.sea;
   const seaIndex = seaPoint ? queries.seaPoints.findIndex((p) => samePoint(p, seaPoint)) : -1;
@@ -113,8 +123,22 @@ export async function widget(request: Request): Promise<Response> {
 }
 
 const isWidget = (pathname: string) => /^\/widget\//.test(pathname);
+const isZoneAddress = (pathname: string) => /^\/(mar|tiempo|en\/sea|en\/weather)\//.test(pathname);
 
 export default {
-  fetch: (request: Request, env: Env) =>
-    isWidget(new URL(request.url).pathname) ? widget(request) : api.fetch(request, env),
+  async fetch(request: Request, env: Env, context: Context): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (isWidget(pathname)) return widget(request);
+    if (env.ASSETS && readPath(pathname)) {
+      return servePage(request, env.ASSETS, islandAnswers, context);
+    }
+    // /mar/* and /tiempo/* reach the Worker before the files do, so the moves in
+    // public/_redirects (retired places) are asked for here. What the site
+    // doesn't have ends in the 404 in api.ts.
+    if (env.ASSETS && isZoneAddress(pathname)) {
+      const answer = await env.ASSETS.fetch(request);
+      if (answer.status !== 404) return answer;
+    }
+    return api.fetch(request, env);
+  },
 };

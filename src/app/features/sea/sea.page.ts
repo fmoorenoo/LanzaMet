@@ -7,6 +7,7 @@ import { TranslatePipe } from '../../core/i18n/t.pipe';
 import { extremesBetween, readTide, tideHeight } from '../../core/insights/tide.insight';
 import { DATA_MODE } from '../../core/data/http/data-config';
 import { IsoDate, IsoInstant, LocationId, TideKind } from '../../core/models';
+import { Served } from '../../core/served/served';
 import { ClockStore } from '../../core/state/clock.store';
 import { DayStore } from '../../core/state/day.store';
 import { ForecastStore } from '../../core/state/forecast.store';
@@ -54,6 +55,7 @@ const WAVE_AMPLITUDE = [0.8, 2, 3.4, 5, 6.6];
     WarningBanner,
     DayButton,
     ZoneAbout,
+    Served,
     TranslatePipe,
   ],
   templateUrl: './sea.page.html',

@@ -51,6 +51,7 @@ import { webcamFor } from '../../core/data/webcams';
 import { Conditions, ConditionsView } from './conditions/conditions';
 import { DayList } from './day-list/day-list';
 import { HourTimeline } from './hour-timeline/hour-timeline';
+import { IslandNow } from './island-now/island-now';
 import { WeatherCard } from './share/weather-card';
 import { HeroView, TodayHero } from './today-hero/today-hero';
 
@@ -89,13 +90,15 @@ function sunLineOf(day: DailyForecast): Msg | null {
 /**
  * "How is today?" — the answer first (sky, words, temperature), then wind,
  * sea and tide, then time. Choosing an hour re-renders the whole scene for
- * that moment.
+ * that moment. At the home address the island is here too: first for a
+ * visitor with no place of their own yet, after their place for the rest.
  */
 @Component({
   selector: 'lm-today-page',
   imports: [
     RouterLink,
     TodayHero,
+    IslandNow,
     Icon,
     StatusMessage,
     Conditions,
@@ -112,7 +115,11 @@ function sunLineOf(day: DailyForecast): Msg | null {
   ],
   templateUrl: './today.page.html',
   styleUrl: './today.page.scss',
-  host: { id: 'today-page', class: 'page today-page' },
+  host: {
+    id: 'today-page',
+    class: 'page today-page',
+    '[class.is-island-first]': 'islandFirst()',
+  },
 })
 export class TodayPage {
   protected readonly locations = inject(LocationsStore);
@@ -132,6 +139,11 @@ export class TodayPage {
     const zone = this.routeZone();
     return zone ? msg('seo.heading.weatherZone', { place: zone.name }) : msg('seo.heading.today');
   });
+
+  /** The home address (/, /en), where the island is also shown; not a place's own page. */
+  protected readonly isHome = computed(() => this.routeZone() === null);
+  /** Nobody asked for a town yet: the island opens the page. */
+  protected readonly islandFirst = computed(() => this.isHome() && !this.locations.hasChosen());
 
   private readonly hero = viewChild.required(TodayHero);
 
@@ -418,7 +430,9 @@ export class TodayPage {
 
   constructor() {
     // The status bar takes the colour of the sky at the top of the screen.
-    effect(() => this.theme.paintTop(this.view()?.scene.topHex ?? null));
+    effect(() =>
+      this.theme.paintTop(this.islandFirst() ? null : (this.view()?.scene.topHex ?? null)),
+    );
     inject(DestroyRef).onDestroy(() => this.theme.paintTop(null));
   }
 

@@ -3,7 +3,7 @@ import { LOCATIONS } from '../data/locations';
 import { Msg } from '../i18n/i18n.model';
 import { translate } from '../i18n/translate';
 import { ZoneConditions } from '../models';
-import { islandSummary, zoneHeadline } from './island.insight';
+import { islandSummary, zoneHeadline, zoneWords } from './island.insight';
 
 const now = new Date('2026-10-22T12:00:00Z');
 const say = (text: Msg | null) => (text ? translate(text, 'es') : null);
@@ -93,5 +93,20 @@ describe('the island in one line', () => {
       'Rachas fuertes',
     );
     expect(say(zoneHeadline(zone('famara', { wind: 24, waves: 1 })))).toBe('Viento moderado');
+  });
+});
+
+describe('a row of the island', () => {
+  it('says the waves, and the gusts only when they are news', () => {
+    expect(say(zoneWords(zone('famara', { wind: 18, gust: 27, waves: 2.5 })))).toBe(
+      'Olas 2,5 m · mar bravo',
+    );
+    expect(say(zoneWords(zone('puerto-del-carmen', { wind: 15, gust: 46, waves: 1 })))).toBe(
+      'Olas 1,0 m · rachas 46',
+    );
+  });
+
+  it('still says something without the sea', () => {
+    expect(say(zoneWords(zone('famara', { wind: 18, waves: null })))).toBeTruthy();
   });
 });

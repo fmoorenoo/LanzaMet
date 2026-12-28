@@ -56,7 +56,11 @@
       }
       @default {
         <span class="skeleton title-skeleton"></span>
-        <span class="skeleton lead-skeleton"></span>
+        <!-- Today's highs and lows, when the page was served with them (lmServed). -->
+        <p
+          class="t-lead t-muted skeleton lead-skeleton"
+          [lmServed]="(place?.id ?? '') + '.tides'"
+        ></p>
       }
     }
   </div>
