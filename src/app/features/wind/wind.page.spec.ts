@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { LIVE_DATA } from '../../core/state/live-data';
 import { provideMockDataSources } from '../../mocks/mock-data-sources';
 import { WindPage } from './wind.page';
 
@@ -37,6 +38,23 @@ describe('WindPage', () => {
     } else {
       expect(lead).toContain('Las 9 zonas de la isla');
     }
+  });
+
+  it('waits with one row per place, so nothing below moves when the data arrives', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideMockDataSources(),
+        { provide: LIVE_DATA, useValue: false },
+      ],
+    });
+    const fixture = TestBed.createComponent(WindPage);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.wind-skeleton .calm-row')).toHaveLength(9);
+    expect(el.querySelector('.calm-wind-list')).toBeNull();
   });
 
   it('explains the five steps of the scale with their speeds', async () => {

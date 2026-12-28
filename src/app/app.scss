@@ -13,6 +13,12 @@
   overflow-x: clip;
 }
 
+// Until the first page is in place the outlet is empty (pages load on demand):
+// the language link would stand at the top and then be pushed away by it.
+router-outlet + lm-language-link {
+  display: none;
+}
+
 .skip-link {
   position: fixed;
   z-index: calc(var(--z-sheet) + 1);

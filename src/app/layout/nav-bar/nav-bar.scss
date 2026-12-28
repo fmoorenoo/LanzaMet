@@ -44,7 +44,7 @@
 .tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--count, 5), minmax(0, 1fr));
   height: var(--tabbar-h);
 }
 
@@ -54,7 +54,7 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: calc(100% / var(--count, 4));
+  width: calc(100% / var(--count, 5));
   height: var(--tabbar-h);
   display: grid;
   place-items: center;

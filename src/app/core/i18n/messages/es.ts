@@ -169,6 +169,7 @@ export const es = {
   'nav.label': 'Principal',
   'nav.today': 'Hoy',
   'nav.zones': 'Zonas',
+  'nav.wind': 'Viento',
   'nav.sea': 'Mar',
   'nav.plans': 'Dónde ir',
   'nav.feedback': 'Ayúdanos',
@@ -868,6 +869,7 @@ export const es = {
   'plans.zones.water': 'Agua',
   'plans.zones.waves': '{height} m',
   // The sea in one or two words, under the column "Mar" (the full labels don't fit a phone).
+  'plans.zones.gusty': 'Racheado',
   'plans.zones.sea.0': 'Plano',
   'plans.zones.sea.1': 'En calma',
   'plans.zones.sea.2': 'Algo de mar',

@@ -11,10 +11,16 @@
 
 .lead {
   max-width: 34ch;
+  min-height: 2lh;
 }
 
 .pad {
   padding: 0 var(--gutter);
+}
+
+// The list under the map is long: nothing after it belongs on the first screen.
+.loading {
+  min-height: 100svh;
 }
 
 .map-skeleton {

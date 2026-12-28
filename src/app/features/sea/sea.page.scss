@@ -53,9 +53,15 @@
   }
 }
 
+// As tall as what replaces them: the headline and its line are two lines each
+// on most days, the curve and the two days of highs and lows below it.
 .title-skeleton {
   width: 16rem;
-  height: 2.25rem;
+  height: 4.25rem;
+}
+
+.tide-summary .lead-skeleton {
+  height: 3.125rem;
 }
 
 .lead-skeleton {
@@ -90,9 +96,14 @@
   }
 }
 
-.chart-skeleton {
-  height: 16rem;
+.chart-skeleton,
+.extremes-skeleton {
+  height: 20.25rem;
   border-radius: var(--r-xl);
+}
+
+.extremes-skeleton {
+  border-radius: var(--r-lg);
 }
 
 .source {
@@ -411,6 +422,11 @@ lm-warning-banner,
 
   .page-head {
     max-width: 72rem;
+  }
+
+  .chart-skeleton,
+  .extremes-skeleton {
+    height: 22.25rem;
   }
 
   // The curve and its highs and lows side by side, the same height; below,

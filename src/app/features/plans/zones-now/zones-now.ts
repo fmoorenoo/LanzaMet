@@ -72,7 +72,8 @@ export class ZonesNow {
         path: zonePath('weather', location.id, lang),
         now: {
           windKmh: Math.round(wind.speedKmh),
-          windWord: readWind(wind).scale,
+          // Light on average but fierce in gusts: the word the ranking goes by.
+          windWord: readWind(wind).gusty ? msg('plans.zones.gusty') : readWind(wind).scale,
           hue: windHue(wind.speedKmh),
           tint: windTint(wind.speedKmh),
           seaWord: seaNow ? msg(`plans.zones.sea.${seaLevelFor(seaNow.waveHeightM)}`) : null,

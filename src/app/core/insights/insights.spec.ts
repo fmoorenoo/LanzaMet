@@ -101,6 +101,7 @@ describe('wind', () => {
 describe('sea', () => {
   it('describes waves in centimetres and metres', () => {
     expect(es(describeWaves(0.42))).toBe('Olas de unos 40 cm');
+    expect(es(describeWaves(0.97))).toBe('Olas de 1 m');
     expect(es(describeWaves(1.6))).toBe('Olas de 1,5 m');
   });
 

@@ -27,9 +27,12 @@ import { ZonesNow } from './zones-now/zones-now';
         }}<span class="visually-hidden">{{ 'seo.heading.plans.place' | t }}</span
         >?
       </h1>
-      @if (island.zones().status === 'ready') {
-        <p id="island-summary" class="summary t-lead">{{ island.summary() | t }}</p>
-      }
+      <!-- Always laid out, so the plans never move when the line arrives. -->
+      <p id="island-summary" class="summary t-lead">
+        @if (island.summary(); as summary) {
+          {{ summary | t }}
+        }
+      </p>
       <p class="lead t-small t-muted">
         {{ (isDemo ? 'plans.leadDemo' : 'plans.lead') | t }}
       </p>
@@ -67,6 +70,8 @@ import { ZonesNow } from './zones-now/zones-now';
         }
         @default {
           <div class="skeleton lead-skeleton" [attr.aria-label]="'plans.loading' | t"></div>
+          <!-- Room for the other plans, so the table below doesn't start on screen and jump away. -->
+          <div class="skeleton more-skeleton" aria-hidden="true"></div>
         }
       }
 
@@ -91,6 +96,7 @@ import { ZonesNow } from './zones-now/zones-now';
     }
     .summary {
       max-width: 32ch;
+      min-height: 2lh;
       font-weight: 560;
     }
     .lead {
@@ -115,7 +121,11 @@ import { ZonesNow } from './zones-now/zones-now';
       display: grid;
     }
     .lead-skeleton {
-      height: 13rem;
+      height: 19.75rem;
+      border-radius: var(--r-lg);
+    }
+    .more-skeleton {
+      height: 70rem;
       border-radius: var(--r-lg);
     }
     @media (min-width: 48rem) {
@@ -127,8 +137,14 @@ import { ZonesNow } from './zones-now/zones-now';
       .page-head {
         padding-top: var(--s-12);
       }
+      .lead-skeleton {
+        height: 13.375rem;
+      }
     }
     @media (min-width: 72rem) {
+      .more-skeleton {
+        height: 24.5rem;
+      }
       .page-head,
       .content {
         max-width: 72rem;

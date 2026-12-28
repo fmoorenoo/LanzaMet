@@ -13,7 +13,13 @@
 
 .lead {
   max-width: 40ch;
+  // The general line gives way to today's, which can be a line shorter.
+  min-height: 3lh;
   text-wrap: pretty;
+
+  @media (min-width: 48rem) {
+    min-height: 2lh;
+  }
 }
 
 .content {
@@ -165,11 +171,7 @@
     var(--c-surface)
   );
   border: 1px solid
-    color-mix(
-      in srgb,
-      oklch(0.7 calc(0.15 * var(--wind-tint, 1)) var(--wind-hue)) 30%,
-      transparent
-    );
+    color-mix(in srgb, oklch(0.7 calc(0.15 * var(--wind-tint, 1)) var(--wind-hue)) 30%, transparent);
   transition:
     background-color var(--d-base) ease,
     border-color var(--d-base) ease;
@@ -223,21 +225,33 @@
   }
 }
 
+// As tall as what replaces them: the hours with their legend, and the verdict.
 .strip-skeleton {
   display: block;
-  height: 6.5rem;
+  height: 8.875rem;
   border-radius: var(--r-md);
 }
 
-.skeletons {
-  display: grid;
-  gap: var(--s-3);
+.verdict-skeleton {
+  display: block;
+  height: 6.375rem;
+  margin-top: var(--s-2);
+  border-radius: var(--r-lg);
 }
 
-.row-skeleton {
-  display: block;
-  height: 3rem;
-  border-radius: var(--r-sm);
+// A line of text to come: inside the real line, so it is exactly as tall.
+.text-skeleton {
+  display: inline-block;
+  width: 5.5rem;
+  height: 0.7em;
+
+  &.is-long {
+    width: 9rem;
+  }
+}
+
+.wind-skeleton .calm-value .text-skeleton {
+  width: 3rem;
 }
 
 // ── How to read it ───────────────────────────────────────────

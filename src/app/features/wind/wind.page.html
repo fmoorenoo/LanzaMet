@@ -52,9 +52,21 @@
         (action)="island.retry()"
       />
     } @else {
-      <div class="skeletons" aria-hidden="true">
-        @for (row of [1, 2, 3]; track row) {
-          <span class="skeleton row-skeleton"></span>
+      <!-- One row per place, built like the real ones, so nothing below moves when they arrive. -->
+      <div class="calm wind-skeleton" aria-hidden="true">
+        @for (zone of locations.all(); track zone.id) {
+          <div class="calm-row">
+            <span class="calm-text">
+              <span class="calm-name"><span class="skeleton text-skeleton"></span></span>
+              <span class="calm-sub"><span class="skeleton text-skeleton is-long"></span></span>
+              <span class="calm-gust"><span class="skeleton text-skeleton"></span></span>
+            </span>
+            <span class="calm-measure">
+              <span class="skeleton calm-bar"></span>
+              <span class="calm-value"><span class="skeleton text-skeleton"></span></span>
+            </span>
+            <lm-icon class="chevron" name="chevron-right" />
+          </div>
         }
       </div>
     }
@@ -109,6 +121,7 @@
         />
       } @else {
         <span class="skeleton strip-skeleton" aria-hidden="true"></span>
+        <span class="skeleton verdict-skeleton" aria-hidden="true"></span>
       }
     }
   </section>

@@ -29,7 +29,8 @@ export function seaLevelFor(waveHeightM: number): SeaLevel {
 /** Heights in words people use on the beach. */
 export function describeWaves(waveHeightM: number): Msg {
   if (waveHeightM < 0.15) return msg('sea.waves.none');
-  if (waveHeightM < 1) {
+  // From 95 cm it would round to "100 cm", which nobody says.
+  if (waveHeightM < 0.95) {
     return msg('sea.waves.cm', { cm: Math.max(10, Math.round(waveHeightM * 10) * 10) });
   }
   return msg('sea.waves.m', { m: Math.round(waveHeightM * 2) / 2 });

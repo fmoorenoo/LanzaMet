@@ -62,7 +62,7 @@ const LEGEND = WIND_LEVEL_MAX.map((max, level) => {
 /**
  * The wind across the island now: the places from least to most wind (the
  * question "where is it calm today?"), the hours ahead for the chosen place,
- * and how to read it. Outside the tab bar: Hoy leads here from its hours.
+ * and how to read it. A tab of its own; Hoy leads here too, from its hours.
  */
 @Component({
   selector: 'lm-wind-page',
@@ -83,7 +83,7 @@ export class WindPage {
   protected readonly island = inject(IslandStore);
   protected readonly forecast = inject(ForecastStore);
   protected readonly ui = inject(UiStore);
-  private readonly locations = inject(LocationsStore);
+  protected readonly locations = inject(LocationsStore);
   private readonly i18n = inject(I18n);
 
   protected readonly isDemo = inject(DATA_MODE) === 'demo';

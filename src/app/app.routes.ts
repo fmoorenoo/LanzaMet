@@ -15,7 +15,7 @@ import { TodayPage } from './features/today/today.page';
 
 /**
  * Titles are message keys; I18nTitleStrategy writes them in the page's
- * language. The four tabs carry a title written for search results ("seo.*"),
+ * language. The five tabs carry a title written for search results ("seo.*"),
  * which only shows in the browser tab: the words on screen stay the same.
  */
 const title = (key: MessageKey) => key;
@@ -103,7 +103,6 @@ function pagesIn(lang: Lang): Routes {
       data: seo({ description: 'seo.description.plans', crumb: 'nav.plans', image: 'plans' }),
       loadComponent: () => import('./features/plans/plans.page').then((m) => m.PlansPage),
     },
-    // Outside the tab bar: Hoy leads here from its hours.
     {
       path: path('wind'),
       title: title('seo.title.wind'),

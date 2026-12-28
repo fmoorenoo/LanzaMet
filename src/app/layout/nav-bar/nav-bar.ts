@@ -38,6 +38,7 @@ export class NavBar {
   protected readonly items: readonly NavItem[] = [
     { id: 'today', label: 'nav.today', icon: 'today' },
     { id: 'zones', label: 'nav.zones', icon: 'zones' },
+    { id: 'wind', label: 'nav.wind', icon: 'wind' },
     { id: 'sea', label: 'nav.sea', icon: 'sea' },
     { id: 'plans', label: 'nav.plans', icon: 'plans' },
     // "Ayúdanos" (/mejorar) is reached from Settings: a rare action, not a tab.
