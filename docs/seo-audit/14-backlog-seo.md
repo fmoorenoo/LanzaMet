@@ -195,7 +195,7 @@ La «Prueba de URL publicada» de Search Console en `/`, `/mar` y `/zonas` mostr
 - **Verificar** que los nombres reales del build coinciden con estos prefijos y que ninguna regla alcanza a `ngsw-worker.js`, `ngsw.json`, `safety-worker.js`, `install-prompt.js`, `manifest.webmanifest` ni `index.html`.
 - **Aceptación**: `curl -I` de un chunk → `immutable`; un despliegue nuevo sigue llegando a las copias instaladas (lista de `DEPLOYMENT.md` §6).
 
-### B-15 · Enlazado interno contextual · P1 · M · B-11, B-12 · 🟨 En parte: Zonas → zona, zona ↔ su otra página y zonas cercanas (con B-11); el bloque de zonas en la portada y Viento en el menú (28-12-2026, sin publicar); faltan los pies
+### B-15 · Enlazado interno contextual · P1 · M · B-11, B-12 · 🟨 En parte: Zonas → zona, zona ↔ su otra página y zonas cercanas (con B-11); el bloque de zonas en la portada y Viento en el menú (28-12-2026, publicados); faltan los pies
 
 - **Archivos**: según `05-arquitectura-seo.md` §5.
 - **Aceptación**: ninguna página indexable queda a más de 2 clics de `/`; todas las URL del sitemap reciben al menos un enlace interno `<a href>` (comprobar con un rastreo del DOM renderizado).
@@ -224,7 +224,7 @@ La «Prueba de URL publicada» de Search Console en `/`, `/mar` y `/zonas` mostr
 | Id | Tarea | Notas |
 |---|---|---|
 | B-28 | Alemán parcial (`/de/`, `/de/klima/{monat}`, `/de/meer`, `/de/calima`) | Solo con datos de Search Console de EN y traducción revisada |
-| B-29 ✅ (28-12-2026, sin publicar) | Frase del dato del día inyectada en el borde (HTMLRewriter) | `server/pages.ts`. CPU medida: unos 6 ms en caliente, unos 23 ms en frío; vigilar `exceededCpu` tras publicar |
+| B-29 ✅ (28-12-2026, publicada) | Frase del dato del día inyectada en el borde (HTMLRewriter) | `server/pages.ts`. CPU en producción: 1–3 ms, y 17–51 ms la petición que prepara los datos; vigilar `exceededCpu` |
 | B-36 ✅ (28-12-2026, sin publicar) | Tablas de mareas del mes: `/mareas` y `/mareas/{zona}`, en los dos idiomas | Cálculo armónico propio; detalle en `docs/DOCUMENTACION.md` (Tablas de mareas del mes) |
 | B-30 | `llms.txt` | Google lo ignora; coste mínimo |
 | B-31 | Previsión a 14-16 días | Open-Meteo lo permite; decisión de producto y de honestidad (incertidumbre) |
